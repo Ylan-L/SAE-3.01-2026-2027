@@ -2,106 +2,85 @@ document.addEventListener("DOMContentLoaded", async () => {
   const form = document.getElementById("form-recherche");
   const selectCommune = document.getElementById("commune-select");
   const selectCulture = document.getElementById("culture-select");
-  const selectHorizon = document.getElementById("horizon-select");
   const zoneResultat = document.getElementById("resultat-direct");
 
-  function formaterFourchette(lignes, champ, unite = "", decimales = 1) {
-    const valeurs = lignes
-      .map(l => l[champ])
-      .filter(v => v !== null && v !== undefined && !Number.isNaN(Number(v)))
-      .map(Number);
-
-    if (!valeurs.length) return "Non renseigné";
-    const min = Math.min(...valeurs).toFixed(decimales);
-    const max = Math.max(...valeurs).toFixed(decimales);
-    return min === max ? `${min}${unite}` : `${min} à ${max}${unite}`;
-  }
-
-  async function rechercherEtAfficher() {
+  async function chargerResultat() {
     const codeCommune = selectCommune.value;
     const idCulture = selectCulture.value;
-    const modeHorizon = selectHorizon.value;
 
     if (!codeCommune || !idCulture) {
-      zoneResultat.innerHTML = `<p>Sélectionnez une commune et une culture pour lancer la recherche.</p>`;
+      zoneResultat.innerHTML = `<p>Choisissez une commune et une culture.</p>`;
       return;
     }
 
-    zoneResultat.innerHTML = `<p>Recherche des données en cours...</p>`;
+    zoneResultat.innerHTML = `<p>Chargement des données...</p>`;
 
     try {
-      const url = `/api/projection?commune=${encodeURIComponent(codeCommune)}&culture=${encodeURIComponent(idCulture)}`;
+      const url = `/api/gel?commune=${encodeURIComponent(codeCommune)}&culture=${encodeURIComponent(idCulture)}`;
       const resp = await fetch(url);
       const data = await resp.json();
 
-      if (!resp.ok) {
+      if (!resp.ok || !Array.isArray(data) || data.length === 0) {
         zoneResultat.innerHTML = `
           <div class="main-verdict">
             <div><small>Retour base de données</small><strong>Aucune donnée disponible</strong></div>
-            <p>${data.erreur || "Aucune projection trouvée pour cette commune et cette culture."}</p>
+            <p>${(data && data.erreur) || "Aucune donnée enregistrée pour cette combinaison commune / culture."}</p>
           </div>
         `;
         return;
       }
 
-      let lignes = data;
-      if (modeHorizon === "futur") {
-        const filtrées = data.filter(l => Number(l.annee_fin) >= 2040);
-        if (filtrées.length) lignes = filtrées;
-      } else if (modeHorizon === "passe") {
-        const filtrées = data.filter(l => Number(l.annee_fin) <= 2025);
-        if (filtrées.length) lignes = filtrées;
+      const ref = data[0];
+      const ligne2050 = data.find(l => Number(l.annee_debut) >= 2020) || data[data.length - 1];
+      const gel2050 = ligne2050 && ligne2050.jours_gel !== null ? Number(ligne2050.jours_gel) : null;
+
+      let verdict = "À surveiller";
+      if (gel2050 !== null) {
+        verdict = gel2050 <= 15 ? "Viable" : "À risque";
       }
 
-      const ref = lignes[0];
-      const modeles = [...new Set(lignes.map(l => l.modele).filter(Boolean))].join(", ");
-      const gelTexte = formaterFourchette(lignes, "jours_gel", " jours/an", 1);
-      const stressTexte = formaterFourchette(lignes, "jours_stress_thermique", " jours/an", 1);
-      const eauTexte = formaterFourchette(lignes, "bilan_hydrique_mm", " mm", 1);
-      const gddTexte = formaterFourchette(lignes, "gdd_saison_cj", " °C·j", 0);
-
-      const valsGel = lignes.map(l => Number(l.jours_gel)).filter(v => !Number.isNaN(v));
-      const maxGel = valsGel.length ? Math.max(...valsGel) : null;
-      let verdict = "Données disponibles";
-      if (maxGel !== null) {
-        verdict = maxGel <= 15 ? "Viable" : maxGel <= 35 ? "À surveiller" : "À risque";
-      }
+      const lignesHtml = data.map(l => `
+        <tr>
+          <td><strong>${l.horizon}</strong></td>
+          <td>${l.modele}</td>
+          <td><strong>${l.jours_gel !== null ? Number(l.jours_gel).toFixed(1) + " jours/an" : "—"}</strong></td>
+          <td>${l.nb_annees_calculees} ans</td>
+        </tr>
+      `).join("");
 
       zoneResultat.innerHTML = `
         <div class="result-header">
           <div>
-            <h2>${ref.culture} — ${ref.nom_commune} (${ref.code_insee})</h2>
-            <p>Horizon : <strong>${ref.horizon}</strong> · Modèle(s) : <strong>${modeles || "N/A"}</strong></p>
+            <p class="kicker">Résultat en direct</p>
+            <h2>${ref.culture} — ${ref.nom_commune} (${codeCommune})</h2>
           </div>
         </div>
 
         <div class="main-verdict">
-          <div><small>Verdict indicatif</small><strong>${verdict}</strong></div>
-          <p>Jours de gel : <strong>${gelTexte}</strong> (calculé sur ${ref.nb_annees_calculees} ans).</p>
+          <div><small>Verdict indicatif (${ligne2050.horizon})</small><strong>${verdict}</strong></div>
+          <p>Jours de gel projetés : <strong>${gel2050 !== null ? gel2050.toFixed(1) + " jours/an" : "—"}</strong> (modèle ${ligne2050.modele}).</p>
         </div>
 
-        <div class="indicator-row">
-          <article>
-            <strong>Jours de gel</strong>
-            <p>${gelTexte}</p>
-          </article>
-          <article>
-            <strong>Stress thermique</strong>
-            <p>${stressTexte}</p>
-          </article>
-          <article>
-            <strong>Bilan hydrique</strong>
-            <p>${eauTexte}</p>
-          </article>
-          <article>
-            <strong>Somme de températures (GDD)</strong>
-            <p>${gddTexte}</p>
-          </article>
-        </div>
+        <article class="evo-card">
+          <h3>Détail par horizon et modèle (source : base MariaDB)</h3>
+          <table class="cmp">
+            <thead>
+              <tr>
+                <th>Horizon</th>
+                <th>Modèle</th>
+                <th>Jours de gel</th>
+                <th>Période calculée</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${lignesHtml}
+            </tbody>
+          </table>
+        </article>
       `;
     } catch (err) {
       console.error(err);
-      zoneResultat.innerHTML = `<p>Erreur de communication avec le serveur.</p>`;
+      zoneResultat.innerHTML = `<p>Erreur lors de la récupération des données.</p>`;
     }
   }
 
@@ -116,25 +95,30 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     selectCommune.innerHTML = communes.length
       ? communes.map(c => `<option value="${c.code_insee}">${c.nom} (${c.code_insee})</option>`).join("")
-      : `<option value="">Aucune commune en base</option>`;
+      : `<option value="">Aucune commune</option>`;
 
     selectCulture.innerHTML = cultures.length
       ? cultures.map(k => `<option value="${k.id_culture}">${k.nom}</option>`).join("")
-      : `<option value="">Aucune culture en base</option>`;
+      : `<option value="">Aucune culture</option>`;
 
-    // Lancer une première recherche automatiquement dès l'arrivée sur le site
-    await rechercherEtAfficher();
+    // Sélection par défaut : Reims (51454) et Vigne (id 9) si présents
+    if (communes.some(c => c.code_insee === "51454")) {
+      selectCommune.value = "51454";
+    }
+    if (cultures.some(k => Number(k.id_culture) === 9)) {
+      selectCulture.value = "9";
+    }
+
+    await chargerResultat();
   } catch (err) {
     console.error(err);
-    zoneResultat.innerHTML = `<p>Impossible de charger les listes depuis la base de données.</p>`;
+    zoneResultat.innerHTML = `<p>Impossible de charger la liste des communes et cultures.</p>`;
   }
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
-    rechercherEtAfficher();
+    chargerResultat();
   });
-
-  selectCommune.addEventListener("change", rechercherEtAfficher);
-  selectCulture.addEventListener("change", rechercherEtAfficher);
-  selectHorizon.addEventListener("change", rechercherEtAfficher);
+  selectCommune.addEventListener("change", chargerResultat);
+  selectCulture.addEventListener("change", chargerResultat);
 });

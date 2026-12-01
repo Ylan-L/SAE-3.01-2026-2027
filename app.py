@@ -48,10 +48,10 @@ def api_cultures():
         return jsonify([{"id_culture": r[0], "nom": r[1]} for r in cur.fetchall()])
 
 
-@app.route("/api/gel")
-def api_gel():
-    code = request.args.get("commune", "")
-    if len(code) != 5 or not code.isalnum():          # code INSEE (2A/2B inclus)
+@app.route("/api/projection")
+def api_projection():
+    code = request.args.get("commune", "").strip()
+    if len(code) != 5 or not code.isalnum():
         return jsonify(erreur="commune invalide"), 400
     try:
         id_culture = int(request.args.get("culture", ""))
@@ -59,9 +59,13 @@ def api_gel():
         return jsonify(erreur="culture invalide"), 400
 
     sql = """
-        SELECT c.nom_commune, k.nom AS culture, t.libelle AS horizon,
-               t.annee_debut, m.code_api AS modele,
-               f.jours_gel, f.nb_annees_calculees
+        SELECT c.code_insee, c.nom_commune, c.latitude, c.longitude,
+               k.id_culture, k.nom AS culture,
+               t.id_temps, t.libelle AS horizon, t.annee_debut, t.annee_fin,
+               m.code_api AS modele,
+               f.jours_gel, f.jours_stress_thermique, f.jours_t_optimale,
+               f.pluie_saison_mm, f.bilan_hydrique_mm,
+               f.gdd_saison_cj, f.maturite_atteinte_pct, f.nb_annees_calculees
         FROM fact_indicateur f
         JOIN dim_commune c ON c.id_commune = f.id_commune
         JOIN dim_culture k ON k.id_culture = f.id_culture
@@ -75,13 +79,21 @@ def api_gel():
             cur.execute(sql, (code, id_culture))
             lignes = cur.fetchall()
     except Exception:
-        app.logger.exception("Erreur sur /api/gel")
+        app.logger.exception("Erreur sur /api/projection")
         return jsonify(erreur="service indisponible"), 500
 
     if not lignes:
         return jsonify(erreur="pas de données pour cette combinaison"), 404
+
+    champs_numeriques = (
+        "latitude", "longitude", "jours_gel", "jours_stress_thermique",
+        "jours_t_optimale", "pluie_saison_mm", "bilan_hydrique_mm",
+        "gdd_saison_cj", "maturite_atteinte_pct"
+    )
     for l in lignes:
-        l["jours_gel"] = float(l["jours_gel"]) if l["jours_gel"] is not None else None
+        for ch in champs_numeriques:
+            if l.get(ch) is not None:
+                l[ch] = float(l[ch])
     return jsonify(lignes)
 
 

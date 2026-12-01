@@ -25,6 +25,12 @@ def connexion():
 
 import pymysql.cursors
 
+from flask import redirect
+
+@app.route("/")
+def index():
+    return redirect("/index.html")
+
 
 @app.route("/api/communes")
 def api_communes():

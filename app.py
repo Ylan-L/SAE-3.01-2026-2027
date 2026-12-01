@@ -4,6 +4,8 @@ from pathlib import Path
 import pymysql
 from dotenv import load_dotenv
 from flask import Flask, jsonify
+from flask import Flask, render_template
+
 
 load_dotenv(Path(__file__).resolve().parent / ".env")
 app = Flask(__name__)
@@ -16,9 +18,11 @@ def connexion():
         charset="utf8mb4")
 
 
+
+
 @app.route("/")
-def accueil():
-    return "Hello Flask : AgriFutur"
+def index():
+    return render_template("Dossier Partie DEV/SAE301_Code_maquette/index.html")
 
 
 @app.route("/sante")

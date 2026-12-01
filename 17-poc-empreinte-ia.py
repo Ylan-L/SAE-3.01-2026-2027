@@ -248,4 +248,4 @@ if __name__ == "__main__":
         bilan(int(args[1].replace(" ", "")))
     else:
         demonstration(" ".join(args) or
-                      "Explique en quelques phrases comment on fait pour extraire des données d'un fichier CSV sur ma base de données PhpMyAdmin et les insérer dans une table SQL.")
+                      "Explique en quelques phrases ce que signifie l'erreur Python ModuleNotFoundError et comment la corriger quand le fichier est dans un autre dossier.")

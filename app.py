@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pymysql
 from dotenv import load_dotenv
-from flask import Flask, jsonify, send_from_directory
+from flask import Flask, jsonify, request, send_from_directory
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -23,25 +23,58 @@ def connexion():
     )
 
 
-@app.route("/")
-def index():
-    return send_from_directory(MAQUETTE_DIR, "index.html")
+import pymysql.cursors
 
 
-@app.route("/<path:filename>")
-def fichiers_maquette(filename):
-    return send_from_directory(MAQUETTE_DIR, filename)
+@app.route("/api/communes")
+def api_communes():
+    with connexion() as c, c.cursor() as cur:
+        cur.execute("SELECT code_insee, nom_commune FROM dim_commune ORDER BY nom_commune")
+        return jsonify([{"code_insee": r[0], "nom": r[1]} for r in cur.fetchall()])
 
 
-@app.route("/sante")
-def sante():
+@app.route("/api/cultures")
+def api_cultures():
+    with connexion() as c, c.cursor() as cur:
+        cur.execute("SELECT id_culture, nom FROM dim_culture ORDER BY nom")
+        return jsonify([{"id_culture": r[0], "nom": r[1]} for r in cur.fetchall()])
+
+
+@app.route("/api/gel")
+def api_gel():
+    code = request.args.get("commune", "")
+    if len(code) != 5 or not code.isalnum():          # code INSEE (2A/2B inclus)
+        return jsonify(erreur="commune invalide"), 400
     try:
-        with connexion() as c, c.cursor() as cur:
-            cur.execute("SELECT COUNT(*) FROM dim_commune")
-            return jsonify(statut="ok", communes=cur.fetchone()[0])
+        id_culture = int(request.args.get("culture", ""))
+    except ValueError:
+        return jsonify(erreur="culture invalide"), 400
+
+    sql = """
+        SELECT c.nom_commune, k.nom AS culture, t.libelle AS horizon,
+               t.annee_debut, m.code_api AS modele,
+               f.jours_gel, f.nb_annees_calculees
+        FROM fact_indicateur f
+        JOIN dim_commune c ON c.id_commune = f.id_commune
+        JOIN dim_culture k ON k.id_culture = f.id_culture
+        JOIN dim_temps   t ON t.id_temps   = f.id_temps
+        JOIN dim_modele  m ON m.id_modele  = f.id_modele
+        WHERE c.code_insee = %s AND f.id_culture = %s AND f.id_session = 'global'
+        ORDER BY t.annee_debut, m.code_api
+    """
+    try:
+        with connexion() as c, c.cursor(pymysql.cursors.DictCursor) as cur:
+            cur.execute(sql, (code, id_culture))
+            lignes = cur.fetchall()
     except Exception:
-        app.logger.exception("Erreur sur /sante")
-        return jsonify(statut="erreur base"), 500
+        app.logger.exception("Erreur sur /api/gel")
+        return jsonify(erreur="service indisponible"), 500
+
+    if not lignes:
+        return jsonify(erreur="pas de données pour cette combinaison"), 404
+    for l in lignes:
+        l["jours_gel"] = float(l["jours_gel"]) if l["jours_gel"] is not None else None
+    return jsonify(lignes)
 
 
 if __name__ == "__main__":

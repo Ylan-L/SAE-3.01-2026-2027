@@ -2,6 +2,7 @@ import os
 from pathlib import Path
 
 import pymysql
+import pymysql.cursors
 from dotenv import load_dotenv
 from flask import Flask, jsonify, request, send_from_directory
 
@@ -23,13 +24,14 @@ def connexion():
     )
 
 
-import pymysql.cursors
-
-from flask import redirect
-
 @app.route("/")
 def index():
-    return redirect("/index.html")
+    return send_from_directory(MAQUETTE_DIR, "index.html")
+
+
+@app.route("/<path:filename>")
+def fichiers_maquette(filename):
+    return send_from_directory(MAQUETTE_DIR, filename)
 
 
 @app.route("/api/communes")

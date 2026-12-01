@@ -1,0 +1,390 @@
+
+{% extends "base.html" %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/resultat.css') }}">
+{% endblock %}
+
+{% block title %}Résultats — AgriFutur{% endblock %}
+
+{% block content %}
+
+{% set historique = lignes | selectattr('horizon', 'equalto', '1991-2020') | first | default(none) %}
+{% set projection = lignes | selectattr('horizon', 'equalto', '2021-2050') | first | default(none) %}
+
+<div class="result-page">
+
+    <div class="result-top">
+        <a class="result-back" href="{{ url_for('explorer') }}">
+            ← Retour au choix des cultures
+        </a>
+
+        <div class="result-eyebrow">Analyse agro-climatique</div>
+
+        <h1>{{ commune }}</h1>
+
+        <p class="result-subtitle">
+            Résultats et projections climatiques pour la culture :
+            <strong>{{ culture }}</strong>.
+        </p>
+
+        <div class="result-context">
+            <span class="context-tag">Référence : 1991-2020</span>
+            <span class="context-tag">Projection : 2021-2050</span>
+        </div>
+    </div>
+
+    {% if not lignes or not historique or not projection %}
+
+        <div class="no-result">
+            <h2>Résultats indisponibles</h2>
+            <p>
+                Nous ne disposons pas actuellement de données suffisantes
+                pour comparer les deux horizons climatiques de cette culture
+                dans cette commune.
+            </p>
+            <p>
+                Cette culture n'a peut-être pas encore été intégrée
+                aux calculs du pôle DATA.
+            </p>
+        </div>
+
+    {% else %}
+
+        {# Calcul des écarts entre les deux horizons #}
+        {% set delta_gel = projection.jours_gel - historique.jours_gel %}
+        {% set delta_stress = projection.jours_stress_thermique - historique.jours_stress_thermique %}
+        {% set delta_pluie = projection.pluie_saison_mm - historique.pluie_saison_mm %}
+        {% set delta_bilan = projection.bilan_hydrique_mm - historique.bilan_hydrique_mm %}
+        {% set delta_maturite = projection.maturite_atteinte_pct - historique.maturite_atteinte_pct %}
+
+        <section class="result-section">
+            <h2>Les indicateurs agro-climatiques</h2>
+            <p class="section-intro">
+                Comparez les valeurs moyennes annuelles de la période de
+                référence et de la période de projection.
+            </p>
+
+            <div class="indicator-grid">
+
+                <!-- Gel -->
+                <article class="indicator-card">
+                    <h3>Risque de gel</h3>
+                    <p class="indicator-description">
+                        Nombre moyen de jours par an où la température
+                        minimale passe sous le seuil de gel de la culture.
+                    </p>
+
+                    <div class="indicator-values">
+                        <div class="indicator-value">
+                            <span class="value-label">1991-2020</span>
+                            <span class="value-number">
+                                {{ historique.jours_gel | round(1) }}
+                            </span>
+                            <span class="value-unit">jours/an</span>
+                        </div>
+
+                        <div class="indicator-value projection">
+                            <span class="value-label">2021-2050</span>
+                            <span class="value-number">
+                                {{ projection.jours_gel | round(1) }}
+                            </span>
+                            <span class="value-unit">jours/an</span>
+                        </div>
+                    </div>
+
+                    <p class="indicator-evolution">
+                        Écart entre les périodes :
+                        {{ "%+.1f" | format(delta_gel) }} jour(s)/an
+                    </p>
+                </article>
+
+                <!-- Stress thermique -->
+                <article class="indicator-card">
+                    <h3>Stress thermique</h3>
+                    <p class="indicator-description">
+                        Nombre moyen de jours par an où la température
+                        maximale dépasse le seuil de stress thermique.
+                    </p>
+
+                    <div class="indicator-values">
+                        <div class="indicator-value">
+                            <span class="value-label">1991-2020</span>
+                            <span class="value-number">
+                                {{ historique.jours_stress_thermique | round(1) }}
+                            </span>
+                            <span class="value-unit">jours/an</span>
+                        </div>
+
+                        <div class="indicator-value projection">
+                            <span class="value-label">2021-2050</span>
+                            <span class="value-number">
+                                {{ projection.jours_stress_thermique | round(1) }}
+                            </span>
+                            <span class="value-unit">jours/an</span>
+                        </div>
+                    </div>
+
+                    <p class="indicator-evolution">
+                        Écart entre les périodes :
+                        {{ "%+.1f" | format(delta_stress) }} jour(s)/an
+                    </p>
+                </article>
+
+                <!-- Ressources en eau -->
+                <article class="indicator-card">
+                    <h3>Ressources en eau</h3>
+                    <p class="indicator-description">
+                        Précipitations saisonnières et différence estimée
+                        entre précipitations et évapotranspiration.
+                    </p>
+
+                    <div class="indicator-values water-values">
+
+                        <div class="indicator-value">
+                            <span class="value-label">
+                                Précipitations · 1991-2020
+                            </span>
+                            <span class="value-number">
+                                {{ historique.pluie_saison_mm | round(1) }}
+                            </span>
+                            <span class="value-unit">mm/an de campagne</span>
+                        </div>
+
+                        <div class="indicator-value projection">
+                            <span class="value-label">
+                                Précipitations · 2021-2050
+                            </span>
+                            <span class="value-number">
+                                {{ projection.pluie_saison_mm | round(1) }}
+                            </span>
+                            <span class="value-unit">mm/an de campagne</span>
+                        </div>
+
+                        <div class="indicator-value">
+                            <span class="value-label">
+                                Bilan hydrique · 1991-2020
+                            </span>
+                            <span class="value-number">
+                                {{ historique.bilan_hydrique_mm | round(1) }}
+                            </span>
+                            <span class="value-unit">mm/an de campagne</span>
+                        </div>
+
+                        <div class="indicator-value projection">
+                            <span class="value-label">
+                                Bilan hydrique · 2021-2050
+                            </span>
+                            <span class="value-number">
+                                {{ projection.bilan_hydrique_mm | round(1) }}
+                            </span>
+                            <span class="value-unit">mm/an de campagne</span>
+                        </div>
+
+                    </div>
+
+                    <p class="indicator-evolution">
+                        Écart des précipitations :
+                        {{ "%+.1f" | format(delta_pluie) }} mm/an
+                    </p>
+
+                    <p class="indicator-evolution">
+                        Écart du bilan hydrique :
+                        {{ "%+.1f" | format(delta_bilan) }} mm/an
+                    </p>
+                </article>
+
+                <!-- Seuil thermique -->
+                <article class="indicator-card">
+                    <h3>Atteinte du seuil thermique</h3>
+                    <p class="indicator-description">
+                        Rapport entre les degrés-jours de croissance
+                        accumulés et le besoin thermique de maturité
+                        de la culture.
+                    </p>
+
+                    <div class="indicator-values">
+                        <div class="indicator-value">
+                            <span class="value-label">1991-2020</span>
+                            <span class="value-number">
+                                {% if historique.maturite_atteinte_pct is not none %}
+                                    {{ historique.maturite_atteinte_pct | round(1) }} %
+                                {% else %}
+                                    Non disponible
+                                {% endif %}
+                            </span>
+                            <span class="value-unit">du seuil thermique</span>
+                        </div>
+
+                        <div class="indicator-value projection">
+                            <span class="value-label">2021-2050</span>
+                            <span class="value-number">
+                                {% if projection.maturite_atteinte_pct is not none %}
+                                    {{ projection.maturite_atteinte_pct | round(1) }} %
+                                {% else %}
+                                    Non disponible
+                                {% endif %}
+                            </span>
+                            <span class="value-unit">du seuil thermique</span>
+                        </div>
+                    </div>
+
+                    {% if historique.maturite_atteinte_pct is not none
+                          and projection.maturite_atteinte_pct is not none %}
+                        <p class="indicator-evolution">
+                            Écart entre les périodes :
+                            {{ "%+.1f" | format(delta_maturite) }} point(s)
+                        </p>
+                    {% endif %}
+                </article>
+
+            </div>
+        </section>
+
+        <!-- Tableau détaillé -->
+        <section class="result-section">
+            <h2>Détail des indicateurs</h2>
+            <p class="section-intro">
+                Valeurs moyennes annuelles calculées sur les années
+                exploitables de chaque horizon.
+            </p>
+
+            <div class="comparison-table-wrapper">
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Indicateur</th>
+                            <th>1991-2020</th>
+                            <th>2021-2050</th>
+                            <th>Unité</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td>Degrés-jours de croissance (GDD)</td>
+                            <td>{{ historique.gdd_saison_cj | round(1) }}</td>
+                            <td>{{ projection.gdd_saison_cj | round(1) }}</td>
+                            <td>°C·jour</td>
+                        </tr>
+
+                        <tr>
+                            <td>Atteinte du seuil thermique</td>
+                            <td>
+                                {% if historique.maturite_atteinte_pct is not none %}
+                                    {{ historique.maturite_atteinte_pct | round(1) }} %
+                                {% else %}
+                                    Non disponible
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if projection.maturite_atteinte_pct is not none %}
+                                    {{ projection.maturite_atteinte_pct | round(1) }} %
+                                {% else %}
+                                    Non disponible
+                                {% endif %}
+                            </td>
+                            <td>%</td>
+                        </tr>
+
+                        <tr>
+                            <td>Jours de gel</td>
+                            <td>{{ historique.jours_gel | round(1) }}</td>
+                            <td>{{ projection.jours_gel | round(1) }}</td>
+                            <td>jours/an</td>
+                        </tr>
+
+                        <tr>
+                            <td>Jours de stress thermique</td>
+                            <td>{{ historique.jours_stress_thermique | round(1) }}</td>
+                            <td>{{ projection.jours_stress_thermique | round(1) }}</td>
+                            <td>jours/an</td>
+                        </tr>
+
+                        <tr>
+                            <td>Jours à température optimale</td>
+                            <td>{{ historique.jours_t_optimale | round(1) }}</td>
+                            <td>{{ projection.jours_t_optimale | round(1) }}</td>
+                            <td>jours/an</td>
+                        </tr>
+
+                        <tr>
+                            <td>Précipitations saisonnières</td>
+                            <td>{{ historique.pluie_saison_mm | round(1) }}</td>
+                            <td>{{ projection.pluie_saison_mm | round(1) }}</td>
+                            <td>mm/an de campagne</td>
+                        </tr>
+
+                        <tr>
+                            <td>Bilan hydrique</td>
+                            <td>{{ historique.bilan_hydrique_mm | round(1) }}</td>
+                            <td>{{ projection.bilan_hydrique_mm | round(1) }}</td>
+                            <td>mm/an de campagne</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Méthodologie et précautions -->
+        <section class="result-section">
+            <h2>À propos de ces résultats</h2>
+
+            <div class="result-notice">
+                <strong>
+                    Attention : il s'agit de projections climatiques,
+                    pas de prévisions météorologiques.
+                </strong>
+
+                <p>
+                    Les résultats représentent des moyennes annuelles
+                    calculées sur les années exploitables de chaque horizon.
+                    Ils ne décrivent pas une année particulière et ne
+                    garantissent pas les conditions climatiques futures.
+                </p>
+
+                <p>
+                    Les indicateurs de gel et de stress thermique reposent
+                    sur des seuils propres à chaque culture. Ils doivent être
+                    interprétés avec prudence et ne constituent pas, à eux
+                    seuls, une évaluation complète du risque agricole.
+                </p>
+
+                <p>
+                    Le pourcentage d'atteinte du seuil thermique représente
+                    un rapport entre les degrés-jours accumulés et le besoin
+                    thermique de la culture. Une valeur supérieure à 100 %
+                    ne constitue pas, à elle seule, une mesure de la maturité
+                    réelle de la plante.
+                </p>
+            </div>
+
+            <div class="model-information">
+                <div class="model-item">
+                    <span>Modèle climatique utilisé</span>
+                    <strong>{{ historique.modele }}</strong>
+                </div>
+
+                <div class="model-item">
+                    <span>Années calculées</span>
+                    <strong>
+                        {{ historique.nb_annees_calculees }} années
+                        (référence) /
+                        {{ projection.nb_annees_calculees }} années
+                        (projection)
+                    </strong>
+                </div>
+            </div>
+        </section>
+
+    {% endif %}
+
+    <div class="result-actions">
+        <a class="result-button" href="{{ url_for('explorer') }}">
+            ← Effectuer une autre recherche
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

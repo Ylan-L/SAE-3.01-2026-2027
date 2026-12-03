@@ -6,7 +6,7 @@ Application web qui transforme des **projections climatiques** en **indicateurs 
  
 > **Attention : ce sont des projections, pas des prévisions.** Un seul modèle climatique est utilisé pour l'instant (MRI_AGCM3_2_S). La comparaison entre modèles, pour afficher l'incertitude, est prévue au jalon 4.
  
-**Application déployée :** `[ADRESSE DU SITE ALWAYSDATA]`
+**Application déployée :** `https://sae301-grp5.alwaysdata.net/`
  
 ---
  

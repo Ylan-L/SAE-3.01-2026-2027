@@ -1,4 +1,4 @@
-# 🔁 Revue de sprint — Équipe 5 '[AgriFuture]' — Sprint n° `1`
+# 🔁 Revue de sprint — Équipe 5 « AgriFuture » — Sprint n° `1`
 
 > **SAÉ 3.01 « Climat & Cultures »** — une fiche par revue (J3 et J4). À conserver dans le dépôt Git.
 
@@ -6,38 +6,25 @@
 - **Présents :** `Adam Murdakhaiev / Ylan Leang / Thenujan Nanthakumar / Adrien Garrigon-Viramoutou`
 
 ## 1. Objectifs prévus pour ce sprint
-- `Avoir une Base de données relationelle, fonctionnelle et qui est exploitable par le Pôle DEV tout en respectant les critères décider et de calculer un indicateur pour chaque culture (jour de gel) afin que les Dev l'exploitent`
-- `Avoir une application web fonctionnelle affichant l'indicateur calculer, facilitant la navigation des utilisateurs arrivant sur notre application / de bonne route (chaque fichier a son importance), ainsi que le déploiement sur AlwaysData.`
+- `Avoir une base de données relationnelle fonctionnelle, exploitable par le pôle DEV, et calculer un indicateur (les jours de gel) pour chaque culture afin que le pôle DEV puisse l'utiliser.`
+- `Avoir une application web fonctionnelle, déployée sur AlwaysData, qui affiche l'indicateur calculé et permet une navigation simple (choix d'une commune et d'une culture).`
 
 ## 2. Réalisé
 
 **💻 Pôle DEV**
-- Fait : `Déployement réussi du projet sur AlwaysData / Appel API open météo réussi avec le retour d'échantillion / Conception d'une approximation de notre appli en maquette html`
-- En cours / non fait : `Afficher l'indicateur calculer par le Pôle Data sur l'application web`
+- Fait : `Déploiement de l'application sur AlwaysData (API Flask + base MariaDB) / Appel réussi à l'API Open-Meteo avec export d'un échantillon de séries réelles / Maquettes IHM transformées en pages web (explorer, carte, comparer, compte…) / Affichage des jours de gel par commune et par culture, lus dans la base`
+- En cours / non fait : `Affichage de plusieurs indicateurs (GDD, stress thermique, bilan hydrique), prévu pour le jalon 4. Quelques bugs d'interface ont été corrigés après les tests sur le site déployé ; d'autres peuvent rester.`
 
 **📊 Pôle DATA**
-- Fait : `Calculer l'indicateur jour de gel / peuplement de la base de donnée avec des testes sur des echantillons et des précalcul ainsi que le teste avec Open Météo pour faire remplir notre table fact_indicateur`
-- En cours / non fait : `La restutition simple (en tableau ou en graphique)`
+- Fait : `Calcul de l'indicateur « jours de gel » (module indicateurs.py, 16 tests) / Base peuplée : 16 communes, 10 cultures, 12 périodes, 7 modèles / Précalcul de 160 faits dans fact_indicateur (16 communes × 5 cultures × 2 horizons, modèle MRI_AGCM3_2_S) / Vérification : les 160 faits recalculés à partir des séries réelles sont identiques à la base, et l'API renvoie les mêmes valeurs que la base`
+- En cours / non fait : `5 cultures sans faits pour l'instant (betterave, pomme de terre, soja, tournesol, olivier) / second modèle climatique pour comparer l'incertitude`
 
 **👥 Intégration commune**
-- `[ce qui a été assemblé / ce qui fonctionne de bout en bout]`
+- `On choisit une commune et une culture sur le site en ligne, et on voit le nombre de jours de gel pour la période de référence et la projection. La valeur affichée vient de fact_indicateur et a été vérifiée (160 faits sur 160).`
 
 ## 3. Démonstration
-- Ce qui a été montré : `Application peut être accéder par tous sur n'import quel navigateur web / Peuplement de la base de données avec des preuves (requête SQL / calcul).`
-- Retour / remarques : `Manque de motivation dans le groupe avec des difficultés de travaux intensif ainsi que la présence dans les moments ou on en a besoin`
+- Ce qui a été montré : `Application accessible depuis n'importe quel navigateur / Base de données peuplée, avec les preuves (requêtes SQL et rapport de vérification du calcul).`
+- Retour / remarques : `Le travail a été plus difficile que prévu à cause d'une équipe incomplète et d'une charge de travaux importante en parallèle.`
 
 ## 4. Obstacles & décisions
-- Obstacles rencontrés : `Absences de certains collègues lors de se sprint, cela a tout boulversé en terme de taches et de motivation a travailler.`
-- Décisions prises : `Prévenir un professeurs par rapport a cela et aussi d'essayer de se débrouiller sans les absents meme si c'est plus dur que l'on dit.`
-
-## 5. Indicateurs
-- Avancement vs prévu : `Avancement : 50% / Prévue : 70%`
-- 🌱 Usage IA sur le sprint : `[≈ 3000 / budget restant]`
-
-## 6. Plan du prochain sprint
-- Priorités : `Finir tout le jalon 3 avec le reste sans l'aide des absents`
-- Répartition DEV / DATA : `Comme d'habitude chaque un a sa partie et on essaye de aider chaque un d'entre nous avec le peut d'effectif qu'on a`
-
-## 7. Point d'équipe
-- Ce qui a bien marché : `Le début du sprint été super on travailler mains dans la mains et on progressait ensemble, la répartision avec l'entiereté du groupe été bien, la communication aussi (via Discord).`
-- À améliorer (collaboration, méthode) : `La méthode de travaille`
+- Obstacles rencontrés : `Plusieurs membres de l'équipe ont été absents pendant ce sprint. Cela a obligé à redistribuer les

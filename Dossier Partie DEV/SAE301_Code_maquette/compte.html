@@ -12,6 +12,12 @@
   <section class="evolution">
     <p class="kicker">Mes favoris</p><h2>Vos projections enregistrées.</h2>
     <article class="evo-card" id="favoris"><h3>Mes favoris</h3><div id="liste-fav"></div></article>
+    <article class="evo-card"><h3>Ajouter un favori</h3>
+      <div class="cols">
+        <div class="field"><label for="f-commune">Commune</label><div class="select-wrap"><select id="f-commune" disabled><option>Chargement…</option></select></div></div>
+        <div class="field"><label for="f-culture">Culture</label><div class="select-wrap"><select id="f-culture" disabled><option>Chargement…</option></select></div></div>
+      </div>
+      <div class="evo-next" style="margin-top:16px"><button class="btn btn-primary" type="button" id="f-ajout" disabled>★ Ajouter aux favoris</button><span class="muted" id="f-msg" aria-live="polite"></span></div></article>
     <article class="evo-card"><h3>Vos données</h3>
       <p>Pour l’instant, vos favoris sont conservés uniquement dans ce navigateur, sur cet appareil. Aucune donnée personnelle n’est envoyée à nos serveurs. Les comptes (connexion sur plusieurs appareils) arriveront dans une prochaine version.</p>
       <div class="evo-next"><button class="btn btn-outline" type="button" id="export">Exporter mes favoris</button><button class="danger-btn" type="button" id="effacer">Effacer mes données locales</button><a href="rgpd.html"><u>Voir mes droits</u></a></div>
@@ -45,6 +51,21 @@
       document.dispatchEvent(new CustomEvent("af:favoris"));
       document.getElementById("msg").textContent = "Données locales effacées."; dessiner();
     });
+    (async function () {
+      try {
+        const L = await AF.listes(), b = await AF.choixInitial();
+        const sc = document.getElementById("f-commune"), sk = document.getElementById("f-culture"), btn = document.getElementById("f-ajout"), msg = document.getElementById("f-msg");
+        sc.innerHTML = L.communes.map(c => '<option value="' + c.code + '">' + AF.esc(c.nom) + " · " + c.code + "</option>").join("");
+        sk.innerHTML = L.cultures.map(k => '<option value="' + k.id + '">' + k.emoji + " " + AF.esc(k.nom) + "</option>").join("");
+        sc.value = b.commune; sk.value = b.culture; sc.disabled = sk.disabled = btn.disabled = false;
+        btn.addEventListener("click", () => {
+          const c = L.communes.find(x => x.code === sc.value), k = L.cultures.find(x => x.id === Number(sk.value));
+          const fav = { commune: c.code, culture: k.id, h: null, nom: c.nom, cult: k.court };
+          if (AF.favoris.contient(fav)) { msg.textContent = c.nom + " · " + k.court + " est déjà dans vos favoris."; return; }
+          AF.favoris.basculer(fav); msg.textContent = "Ajouté : " + c.nom + " · " + k.court + "."; dessiner();
+        });
+      } catch (e) { document.getElementById("f-msg").textContent = "Les listes sont indisponibles pour l’instant."; }
+    })();
     dessiner();
   })();
 </script>

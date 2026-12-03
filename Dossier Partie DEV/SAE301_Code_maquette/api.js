@@ -185,20 +185,25 @@
     const cle = code + ":" + id;
     if (_cache.has(cle)) return _cache.get(cle);
     const p = (async () => {
+      // 404 renvoyé en JSON par le serveur = « pas de données pour cette combinaison » : ce n'est pas une panne.
+      const ouVide = async url => {
+        try { return await getJSON(url); }
+        catch (e) { if (e.status === 404 && !e.html) return []; throw e; }
+      };
       if (!_prive.sansIndicateurs) {
         try {
-          const d = await getJSON("/api/indicateurs?commune=" + encodeURIComponent(code) + "&culture=" + encodeURIComponent(id));
+          const d = await ouVide("/api/indicateurs?commune=" + encodeURIComponent(code) + "&culture=" + encodeURIComponent(id));
           const lignes = Array.isArray(d) ? d : (d.lignes || []);
           const commune = Array.isArray(d) ? {} : (d.commune || {});
           const culture = Array.isArray(d) ? {} : (d.culture || {});
           return finaliser(code, id, commune, culture, lignes, "indicateurs", d);
         } catch (e) {
-          if (!(e.html || e.status === 404 || e.status === 405 || e.status === 500)) throw e;
-          if (e.status === 500) { /* endpoint présent mais en erreur : on tente le repli sans le mémoriser */ }
-          else _prive.sansIndicateurs = true;
+          // route absente (404 HTML, 405) : on se rabat sur /api/gel ; une erreur 500 est tentée en repli sans être mémorisée
+          if (!(e.html || e.status === 405 || e.status === 500)) throw e;
+          if (e.status !== 500) _prive.sansIndicateurs = true;
         }
       }
-      const lignes = await getJSON("/api/gel?commune=" + encodeURIComponent(code) + "&culture=" + encodeURIComponent(id));
+      const lignes = await ouVide("/api/gel?commune=" + encodeURIComponent(code) + "&culture=" + encodeURIComponent(id));
       return finaliser(code, id, {}, {}, Array.isArray(lignes) ? lignes : [], "gel", lignes);
     })();
     _cache.set(cle, p);
@@ -227,6 +232,12 @@
       seuilGel: num(cultureApi.seuil_gel_c), seuilChaleur: num(cultureApi.seuil_stress_thermique_c),
       besoinEau: num(cultureApi.besoin_eau_mm), gddMaturite: num(cultureApi.gdd_maturite_cj) };
     return construire(commune, culture, lignes, source);
+  }
+
+  async function culturesAvecDonnees(codeCommune) {
+    const l = await listes();
+    const res = await Promise.allSettled(l.cultures.map(k => projection(codeCommune, k.id)));
+    return l.cultures.filter((k, i) => res[i].status === "fulfilled" && res[i].value.periodes.length);
   }
 
   /* ------------------------------------------------------------------ */
@@ -473,7 +484,7 @@
   global.AF = {
     INDICATEURS, LIBELLE_VERDICT, LIBELLE_STATUT, META_COMMUNES,
     esc, cap, fmt, fmtS, periodeLibelle, liste, code5, num,
-    listes, projection, evaluer, confiance, statutIndicateur,
+    listes, projection, culturesAvecDonnees, evaluer, confiance, statutIndicateur,
     phraseVerdict, phraseTendance, valeurTexte, fourchetteTexte,
     choixInitial, memoriserChoix, lien, favoris, graphique, infosCulture,
     iconeVerdict(v) {

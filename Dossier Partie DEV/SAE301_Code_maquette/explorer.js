@@ -54,8 +54,20 @@
     dessinerHorizons(proj, periode);
 
     if (!periode) {
-      etat("Aucune donnée pour cette combinaison",
-        "La base ne contient pas encore d’indicateur pour " + proj.culture.article + " à " + proj.commune.nom + ". Essayez une autre culture ou une autre commune.");
+      etat("Pas encore de données pour cette combinaison",
+        "La base ne contient pas d’indicateur pour " + proj.culture.article + " à " + proj.commune.nom + ".",
+        '<div class="chips" id="dispo" style="justify-content:center"><span class="spinner" aria-hidden="true"></span></div>');
+      AF.culturesAvecDonnees(choix.commune).then(ok => {
+        if (mon !== jeton) return;
+        const box = document.getElementById("dispo"); if (!box) return;
+        if (!ok.length) { box.outerHTML = "<p>Aucune culture n’est encore calculée pour cette commune. Essayez une autre commune.</p>"; return; }
+        box.outerHTML = "<p>Cultures disponibles à " + AF.esc(proj.commune.nom) + " :</p>" + '<div class="actions" style="justify-content:center" id="dispo">' +
+          ok.map(k => '<button type="button" class="btn btn-outline" data-k="' + k.id + '">' + k.emoji + " " + AF.esc(k.nom) + "</button>").join("") + "</div>";
+        document.getElementById("dispo").addEventListener("click", ev => {
+          const b = ev.target.closest("button[data-k]"); if (!b) return;
+          choix.culture = Number(b.dataset.k); choix.h = null; selK.value = choix.culture; maj();
+        });
+      });
       return;
     }
     zone.innerHTML = rendre(proj, AF.evaluer(proj, periode));
@@ -71,7 +83,7 @@
       '<button type="button" data-h="' + p.debut + '" aria-pressed="' + (p === periode) + '">' + AF.esc(AF.periodeLibelle(p)) + "</button>").join("");
     $("#h-aide").textContent = proj.ref && periode
       ? "Comparée à la période de référence " + AF.periodeLibelle(proj.ref) + "."
-      : "Aucune période disponible.";
+      : "Aucune période disponible pour cette combinaison.";
   }
 
   function majFav() {

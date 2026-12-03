@@ -26,6 +26,7 @@
     const tous = new Map();
     projs.forEach(p => p.proj && p.proj.periodes.forEach(x => { if (!tous.has(x.debut)) tous.set(x.debut, x); }));
     const ordre = [...tous.values()].sort((a, b) => a.debut - b.debut);
+    if (!ordre.length) { $("#intro").textContent = "La base ne contient pas encore de données pour cette culture. Choisissez-en une autre."; }
     segH.innerHTML = ordre.map(p => '<button type="button" data-h="' + p.debut + '">' + AF.esc(AF.periodeLibelle(p)) + "</button>").join("");
     if (!tous.has(debut)) { const d = ordre.find(p => p.libelle === "2021-2050") || ordre[ordre.length - 1]; debut = d ? d.debut : null; }
     dessiner();
@@ -39,6 +40,11 @@
     return { verdict: ev.verdict, ev };
   }
 
+  const ordre_ok = () => projs.some(p => p.proj && p.proj.periodes.length);
+  function marquer(res) { /* aucune donnée : la carte reste grise, l'intro explique pourquoi */
+    $("#intro").textContent = "La base ne contient pas encore de données pour cette culture. Choisissez-en une autre.";
+    $("#map-horizon").textContent = "—";
+  }
   function dessiner() {
     const k = L.cultures.find(x => x.id === culture);
     const lib = (() => { for (const p of projs) if (p.proj) { const x = p.proj.periodes.find(y => y.debut === debut); if (x) return AF.periodeLibelle(x); } return "—"; })();
@@ -51,6 +57,7 @@
       '<strong>' + n.viable + "</strong> viable" + (n.viable > 1 ? "s" : "") + ", <strong>" + n.risque + "</strong> à risque, <strong>" + n.non_viable + "</strong> non viable" + (n.non_viable > 1 ? "s" : "") +
       (n.inconnu ? ", " + n.inconnu + " non calculée" + (n.inconnu > 1 ? "s" : "") : "") + ".";
 
+    if (!ordre_ok()) marquer(res);
     marq.replaceChildren();
     res.forEach(r => {
       const m = AF.META_COMMUNES[r.commune.code]; if (!m) return;

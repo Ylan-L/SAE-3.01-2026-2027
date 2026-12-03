@@ -20,7 +20,7 @@ from series_contrat import recuperer_series
 
 MODELE = "MRI_AGCM3_2_S"
 CULTURES = ("Blé tendre hiver", "Orge hiver", "Colza hiver", "Maïs grain",
-            "Vigne (raisin de cuve)")
+            "Vigne (raisin de cuve)", "Betterave sucrière", "Pomme de terre", "Soja", "Tournesol", "Olivier")
 IDS_COMMUNES = None   # [1] = essai sur Lille seulement si sa marche : None = les 16 communes
 ECRIRE = True      # False = on calcule et on affiche ; True = on écrit dans la base
 

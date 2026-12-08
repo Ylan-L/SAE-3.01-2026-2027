@@ -14,7 +14,9 @@ load_dotenv(BASE_DIR / ".env")
 app = Flask(__name__)
 
 # Colonnes DECIMAL de fact_indicateur à convertir en nombres pour le JSON
-COLONNES = ("jours_gel", "gdd_saison_cj", "maturite_atteinte_pct")
+COLONNES = ("jours_gel", "gdd_saison_cj", "maturite_atteinte_pct",
+            "jours_stress_thermique", "jours_t_optimale",
+            "pluie_saison_mm", "bilan_hydrique_mm")
 
 
 def connexion():
@@ -77,6 +79,8 @@ def api_indicateurs():
         SELECT c.nom_commune, k.nom AS culture, t.libelle AS horizon,
                t.annee_debut, m.code_api AS modele,
                f.jours_gel, f.gdd_saison_cj, f.maturite_atteinte_pct,
+               f.jours_stress_thermique, f.jours_t_optimale,
+               f.pluie_saison_mm, f.bilan_hydrique_mm,
                f.nb_annees_calculees
         FROM fact_indicateur f
         JOIN dim_commune c ON c.id_commune = f.id_commune

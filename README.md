@@ -151,7 +151,6 @@ L'IA est utilisée comme copilote, jamais comme source. Tout usage significatif 
 ## Sources
  
 - [Open-Meteo Climate API](https://open-meteo.com/en/docs/climate-api)
-- [DRIAS – Météo-France](https://www.drias-climat.fr/)
 - Seuils agronomiques : ECOCROP, FAO-56, Arvalis, instituts techniques (sources citées dans `dim_culture`)
  
 ---

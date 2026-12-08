@@ -13,6 +13,9 @@ MAQUETTE_DIR = BASE_DIR / "Dossier Partie DEV" / "SAE301_Code_appli"
 load_dotenv(BASE_DIR / ".env")
 app = Flask(__name__)
 
+# Colonnes DECIMAL de fact_indicateur à convertir en nombres pour le JSON
+COLONNES = ("jours_gel", "gdd_saison_cj", "maturite_atteinte_pct")
+
 
 def connexion():
     return pymysql.connect(
@@ -60,7 +63,8 @@ def api_cultures():
 
 
 @app.route("/api/gel")
-def api_gel():
+@app.route("/api/indicateurs")
+def api_indicateurs():
     code = request.args.get("commune", "").strip()
     if len(code) != 5 or not code.isalnum():
         return jsonify(erreur="commune invalide"), 400
@@ -72,13 +76,15 @@ def api_gel():
     sql = """
         SELECT c.nom_commune, k.nom AS culture, t.libelle AS horizon,
                t.annee_debut, m.code_api AS modele,
-               f.jours_gel, f.nb_annees_calculees
+               f.jours_gel, f.gdd_saison_cj, f.maturite_atteinte_pct,
+               f.nb_annees_calculees
         FROM fact_indicateur f
         JOIN dim_commune c ON c.id_commune = f.id_commune
         JOIN dim_culture k ON k.id_culture = f.id_culture
         JOIN dim_temps   t ON t.id_temps   = f.id_temps
         JOIN dim_modele  m ON m.id_modele  = f.id_modele
         WHERE c.code_insee = %s AND f.id_culture = %s AND f.id_session = 'global'
+              AND t.est_horizon = TRUE
         ORDER BY t.annee_debut, m.code_api
     """
     try:
@@ -86,13 +92,15 @@ def api_gel():
             cur.execute(sql, (code, id_culture))
             lignes = cur.fetchall()
     except Exception:
-        app.logger.exception("Erreur sur /api/gel")
+        app.logger.exception("Erreur sur /api/indicateurs")
         return jsonify(erreur="service indisponible"), 500
 
     if not lignes:
         return jsonify(erreur="pas de données pour cette combinaison"), 404
-    for l in lignes:
-        l["jours_gel"] = float(l["jours_gel"]) if l["jours_gel"] is not None else None
+    for ligne in lignes:
+        for col in COLONNES:
+            if ligne[col] is not None:
+                ligne[col] = float(ligne[col])
     return jsonify(lignes)
 
 

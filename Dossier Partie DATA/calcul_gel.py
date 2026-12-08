@@ -21,7 +21,7 @@ from indicateurs import ligne_fait, sql_insert
 
 load_dotenv()                                   # lit .env 
 
-# --- Identifiants relevés en base (SELECT du 18/11/2026) -------------------
+# --- Identifiants relevés en base (SELECT du 18/11/2026)
 ID_MODELE = 4                                   # MRI_AGCM3_2_S
 ID_CULTURE = 4                                  # Maïs grain
 IDS_COMMUNES = (1, 4)                           # Lille, Reims

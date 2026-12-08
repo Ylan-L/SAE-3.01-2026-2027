@@ -33,9 +33,9 @@ from dotenv import load_dotenv
 RACINE = Path(__file__).resolve().parent.parent
 sys.path += [str(RACINE), str(RACINE / "Dossier Partie DEV"), str(Path(__file__).resolve().parent)]
 
-from indicateurs import ligne_fait                                    # noqa: E402
-from series_contrat import recuperer_series                           # noqa: E402
-from precalcul_grille import MODELE, CULTURES, ecarter_incoherents, en_float   # noqa: E402
+from indicateurs import ligne_fait                                    
+from series_contrat import recuperer_series                           
+from precalcul_grille import MODELE, CULTURES, ecarter_incoherents, en_float   
 
 DOSSIER_PREUVES = Path(__file__).resolve().parent / "preuves"
 CHAMPS = ("gdd_saison_cj", "maturite_atteinte_pct", "jours_gel", "jours_stress_thermique",

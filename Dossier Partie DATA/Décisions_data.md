@@ -5,3 +5,11 @@ Pourquoi : c’est la définition inscrite dans le schéma de dim_culture, appli
 Impact mesuré : à Reims, 3 jours ont une température minimale d’exactement 0,0 °C en avril-mai (2001, 2041, 2043). Avec <, Reims compte 5 jours de gel sur 2001-2003 (1,7 par an) et 0 sur 2041-2043. Avec ≤, elle en compterait 6 (2 par an) puis 2 (0,7 par an). Le choix ne change pas le sens de l’évolution, mais il change le niveau annoncé pour 2041-2043.
 Test associé : test_gel_seuil_strict_et_moyenne_sur_horizon.
 Limite : le seuil de chaque culture est lui-même une approximation (il dépend du stade et de la variété), d’un ordre comparable à l’écart entre < et <=
+
+Décision n°2 : les jours incohérents (t_min > t_max) sont écartés
+
+Un jour est incohérent quand sa température minimale est supérieure à sa température maximale. Ces jours sont écartés du calcul : precalcul_grille.py remplace t_min, t_max et t_moy par une valeur vide, et indicateurs.py ignore les jours sans valeurs.
+Pourquoi : un jour où t_min dépasse t_max est une erreur des données du modèle. Le garder fausserait le GDD, le stress thermique et le bilan hydrique. indicateurs.py refuse d'ailleurs de calculer sur ces jours (erreur t_min > t_max), donc il faut les traiter avant.
+Impact mesuré : 139 jours écartés pour Brest et 806 pour Montpellier. En échangeant t_min et t_max au lieu d'écarter ces jours, le GDD du maïs change de 0,4 à 0,8 % à Brest et de 2,0 à 3,8 % à Montpellier ; l'évolution entre 1991-2020 et 2021-2050 change d'au plus 6,9 °C·j. Le choix ne change donc pas le sens de l'évolution.
+Test associé : à compléter (aucun test dédié pour l'instant).
+Limite : on supprime des jours réels sans connaître la cause de l'erreur (arrondi ou défaut du modèle). L'effet est plus fort à Montpellier, où il y a le plus de jours écartés.

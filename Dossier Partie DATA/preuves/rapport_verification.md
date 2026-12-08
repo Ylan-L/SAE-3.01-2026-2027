@@ -1,6 +1,6 @@
 # Vérification de la grille pré-calculée
 
-- Date : 03/12/2026 11:33
+- Date : 08/12/2026 11:21
 - Modèle : MRI_AGCM3_2_S · période de série : 1991-2050
 - Faits examinés : 320 · identiques au recalcul : 320 · écarts : 0 · manquants : 0
 - API déployée : non comparée

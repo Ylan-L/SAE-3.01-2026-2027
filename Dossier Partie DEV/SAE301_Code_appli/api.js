@@ -12,7 +12,7 @@
   "use strict";
 
   /* ------------------------------------------------------------------ */
-  /* Réglages du verdict (conventions du projet, à valider avec le pôle DATA) */
+  /* Réglages du verdict (conventions du projet, valider avec le pôle DATA) */
   /* ------------------------------------------------------------------ */
   const INDICATEURS = {
     gel:      { champ: "jours_gel",              titre: "Gel",       sous: "risque pour les bourgeons", unite: "j/an", dur: true,  sens: "bas",  seuils: [1, 4] },
@@ -295,7 +295,13 @@
     const nm = periode ? periode.modeles.length : 0;
     const na = periode ? periode.nbAnnees : 0;
     const pts = (nm >= 3 ? 3 : nm === 2 ? 2 : nm === 1 ? 1 : 0) + (na >= 20 ? 2 : na >= 10 ? 1 : 0);
-    const barres = Math.max(1, Math.min(5, pts));
+    const desaccord = !!periode && Object.keys(INDICATEURS).some(cle => {
+      const s = periode.ind[INDICATEURS[cle].champ];
+      if (!s) return false;
+      const statuts = Object.values(s.valeurs).filter(v => v !== null).map(v => statutIndicateur(cle, v));
+      return new Set(statuts).size > 1;
+    });
+    const barres = Math.max(1, Math.min(desaccord ? 3 : 5, pts));
     return { barres, niveau: barres >= 4 ? "Bonne" : barres === 3 ? "Modérée" : "Faible", nModeles: nm, nAnnees: na };
   }
 

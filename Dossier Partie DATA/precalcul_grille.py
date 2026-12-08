@@ -18,7 +18,7 @@ sys.path += [str(RACINE), str(RACINE / "Dossier Partie DEV")]
 from indicateurs import ligne_fait, sql_insert
 from series_contrat import recuperer_series
 
-MODELE = "MRI_AGCM3_2_S"
+MODELE = "CMCC_CM2_VHR4"
 CULTURES = ("Blé tendre hiver", "Orge hiver", "Colza hiver", "Maïs grain",
             "Vigne (raisin de cuve)", "Betterave sucrière", "Pomme de terre", "Soja", "Tournesol", "Olivier")
 IDS_COMMUNES = None   # [1] = essai sur Lille seulement si sa marche : None = les 16 communes

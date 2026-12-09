@@ -168,6 +168,17 @@ def test_sens_physique_sur_jeu_synthetique():
     assert fut[901]["gdd_saison_cj"] > ref[901]["gdd_saison_cj"]
     assert fut[901]["jours_gel"] <= ref[901]["jours_gel"]
     assert ref[901]["nb_annees_calculees"] == 3 and fut[901]["nb_annees_calculees"] == 3
+
+def test_jour_incoherent_ecarte_avant_calcul():
+    # indicateurs.py refuse un jour t_min > t_max ; precalcul_grille.py le met à None avant le calcul
+    s = [j("2001-06-01", 14, 38), j("2001-06-02", 30, 10, tmoy=None)]
+    try:
+        indicateurs_horizon(s, MAIS, LAT, 2001, 2001, exiger_campagne_complete=False)
+        assert False, "une erreur était attendue"
+    except ValueError:
+        pass
+    s[1].update(t_min=None, t_max=None, t_moy=None)
+    assert indicateurs_horizon(s, MAIS, LAT, 2001, 2001, exiger_campagne_complete=False)["gdd_saison_cj"] == 16.0
  
  
 if __name__ == "__main__":

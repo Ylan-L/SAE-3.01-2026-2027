@@ -10,6 +10,6 @@ Décision n°2 : les jours incohérents (t_min > t_max) sont écartés
 
 Un jour est incohérent quand sa température minimale est supérieure à sa température maximale. Ces jours sont écartés du calcul : precalcul_grille.py remplace t_min, t_max et t_moy par une valeur vide, et indicateurs.py ignore les jours sans valeurs.
 Pourquoi : un jour où t_min dépasse t_max est une erreur des données du modèle. Le garder fausserait le GDD, le stress thermique et le bilan hydrique. indicateurs.py refuse d'ailleurs de calculer sur ces jours (erreur t_min > t_max), donc il faut les traiter avant.
-Impact mesuré : 139 jours écartés pour Brest et 806 pour Montpellier. En échangeant t_min et t_max au lieu d'écarter ces jours, le GDD du maïs change de 0,4 à 0,8 % à Brest et de 2,0 à 3,8 % à Montpellier ; l'évolution entre 1991-2020 et 2021-2050 change d'au plus 6,9 °C·j. Le choix ne change donc pas le sens de l'évolution.
-Test associé : à compléter (aucun test dédié pour l'instant).
-Limite : on supprime des jours réels sans connaître la cause de l'erreur (arrondi ou défaut du modèle). L'effet est plus fort à Montpellier, où il y a le plus de jours écartés.
+Impact mesuré : le nombre de jours écartés dépend du modèle et de la commune. Avec MRI_AGCM3_2_S : 139 jours pour Brest et 806 pour Montpellier. Avec CMCC_CM2_VHR4 : 478 pour Brest et 95 pour Montpellier ; huit communes n'en ont aucun. Pour MRI, en échangeant t_min et t_max au lieu d'écarter ces jours, le GDD du maïs change de 0,4 à 0,8 % à Brest et de 2,0 à 3,8 % à Montpellier ; l'évolution entre 1991-2020 et 2021-2050 change d'au plus 6,9 °C·j. Ce test n'a pas été refait pour CMCC. Pour MRI, le choix ne change pas le sens de l'évolution.
+Test associé : test_jour_incoherent_ecarte_avant_calcul.
+Limite : on supprime des jours réels sans connaître la cause de l'erreur (arrondi ou défaut du modèle). Le problème touche surtout Montpellier avec MRI et Brest avec CMCC, soit environ 2 à 4 % des jours de la série.

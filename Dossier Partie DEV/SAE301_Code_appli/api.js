@@ -12,7 +12,7 @@
   "use strict";
 
   /* ------------------------------------------------------------------ */
-  /* Réglages du verdict (conventions du projet, valider avec le pôle DATA) */
+  /* Réglages du verdict (conventions d'équipe, voir Décisions_data.md, décision n°3) */
   /* ------------------------------------------------------------------ */
   const INDICATEURS = {
     gel:      { champ: "jours_gel",              titre: "Gel",       sous: "risque pour les bourgeons", unite: "j/an", dur: true,  sens: "bas",  seuils: [1, 4] },

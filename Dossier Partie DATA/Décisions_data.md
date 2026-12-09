@@ -13,3 +13,17 @@ Pourquoi : un jour où t_min dépasse t_max est une erreur des données du modè
 Impact mesuré : le nombre de jours écartés dépend du modèle et de la commune. Avec MRI_AGCM3_2_S : 139 jours pour Brest et 806 pour Montpellier. Avec CMCC_CM2_VHR4 : 478 pour Brest et 95 pour Montpellier ; huit communes n'en ont aucun. Pour MRI, en échangeant t_min et t_max au lieu d'écarter ces jours, le GDD du maïs change de 0,4 à 0,8 % à Brest et de 2,0 à 3,8 % à Montpellier ; l'évolution entre 1991-2020 et 2021-2050 change d'au plus 6,9 °C·j. Ce test n'a pas été refait pour CMCC. Pour MRI, le choix ne change pas le sens de l'évolution.
 Test associé : test_jour_incoherent_ecarte_avant_calcul.
 Limite : on supprime des jours réels sans connaître la cause de l'erreur (arrondi ou défaut du modèle). Le problème touche surtout Montpellier avec MRI et Brest avec CMCC, soit environ 2 à 4 % des jours de la série.
+
+Décision n°3 : seuils et règle du verdict global
+
+Le verdict global (« viable », « à risque », « non viable ») est calculé dans api.js à partir de quatre indicateurs. Chacun est comparé à deux seuils (favorable / à surveiller / à risque) :
+- gel : favorable jusqu'à 1 jour/an, à surveiller jusqu'à 4, à risque au-delà ;
+- chaleur (stress thermique) : favorable jusqu'à 5 jours/an, à surveiller jusqu'à 15, à risque au-delà ;
+- eau (bilan hydrique) : favorable à partir de -100 mm, à surveiller jusqu'à -250 mm, à risque en dessous ;
+- maturité : favorable à partir de 100 % du cycle, à surveiller jusqu'à 85 %, à risque en dessous.
+Règle : le gel et la maturité sont des indicateurs « durs », la chaleur et l'eau des indicateurs « doux ». Un indicateur dur « à risque » donne « non viable ». Sinon, un indicateur dur « à surveiller », un indicateur doux « à risque » ou deux indicateurs doux « à surveiller » donnent « à risque ». Dans tous les autres cas, le verdict est « viable ».
+Pourquoi : un gel qui détruit les bourgeons ou un cycle qui ne peut pas s'achever fait perdre la récolte, alors que la chaleur et le manque d'eau la dégradent et peuvent être compensés (irrigation, choix de variété). Les seuils de gel et de stress thermique utilisés pour compter les jours viennent du référentiel dim_culture, avec leurs sources, et sont propres à chaque culture.
+Ce qui n'est pas sourcé : les seuils du verdict ci-dessus sont des conventions d'équipe, identiques pour toutes les cultures. Ils n'ont pas été validés par une source agronomique.
+Impact : le verdict change avec ces seuils. Exemple : à Toulouse pour le maïs grain sur 2021-2050, il est « à risque » à cause du bilan hydrique (-380 mm) et du stress thermique (14,6 jours/an).
+Limite : le bilan hydrique est la pluie moins l'ET0 (Hargreaves), sans coefficient cultural, et ne tient pas compte du besoin en eau de chaque culture (300 à 650 mm). Le verdict est indicatif, pas un conseil agronomique.
+Test associé : aucun à ce jour.

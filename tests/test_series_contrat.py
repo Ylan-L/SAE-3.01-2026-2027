@@ -85,7 +85,7 @@ class TestT3ReponsesInexploitables(unittest.TestCase):
 
     def test_api_injoignable_journalisee_puis_runtimeerror(self):
         with avec_faux_client(side_effect=urllib.error.URLError("pas de réseau")):
-            with self.assertLogs("series_contrat", level="ERROR"):
+            with self.assertLogs("agrifutur.contrat.series_contrat", level="ERROR"):
                 with self.assertRaises(RuntimeError):
                     sc.recuperer_series(1, 50.63, 3.06, 1991, 2050)
 

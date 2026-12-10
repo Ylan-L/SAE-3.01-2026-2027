@@ -1,3 +1,4 @@
+from pathlib import Path
 # -*- coding: utf-8 -*-
 """Jeu d'essais du module indicateurs — résultats attendus CALCULÉS À LA MAIN (commentaires).
 Lancer :  python generer_series_test.py && python test_indicateurs.py     (hors-ligne, sans API)
@@ -152,7 +153,8 @@ def test_vigne_fenetre_gel_en_mars():
  
 def _charger():
     par = {}
-    with open("series_test.csv", encoding="utf-8") as f:
+    chemin_csv = Path(__file__).resolve().parent.parent / "data" / "series_test.csv"
+    with open(chemin_csv, encoding="utf-8") as f:
         for r in csv.DictReader(f):
             par.setdefault(int(r["id_commune"]), []).append(
                 {"id_commune": int(r["id_commune"]), "date": r["date"], "t_min": float(r["t_min"]),

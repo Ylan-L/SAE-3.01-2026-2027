@@ -6,3 +6,6 @@ data/cache/
 Dossier Partie DATA/preuves/serie_*.json
 .vscode/
 preuves/
+.venv/
+.pytest_cache/
+scripts/preuves/

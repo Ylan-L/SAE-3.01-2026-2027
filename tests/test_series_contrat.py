@@ -6,7 +6,7 @@ import unittest
 import urllib.error
 from unittest import mock
 
-import series_contrat as sc
+from agrifutur.contrat import series_contrat as sc
 
 COLONNES_CONTRAT = ["id_commune", "date", "t_min", "t_max", "t_moy", "precip"]
 

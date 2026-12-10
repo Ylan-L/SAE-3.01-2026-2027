@@ -17,7 +17,7 @@ import sys
 import pymysql
 from dotenv import load_dotenv
 
-from indicateurs import annee_campagne, bornes_campagne, gdd_jour, params
+from agrifutur.calcul.indicateurs import annee_campagne, bornes_campagne, gdd_jour, params
 
 load_dotenv()                                   # lit .env
 

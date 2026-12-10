@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """T9 (manuel) : un vrai appel à l'API pour 1 commune (Lille) et 1 an, modèle MRI_AGCM3_2_S.
 Vérifie le format du contrat et note le taux de valeurs manquantes."""
-from series_contrat import recuperer_series
+from agrifutur.contrat.series_contrat import recuperer_series
 
 COLONNES = ["id_commune", "date", "t_min", "t_max", "t_moy", "precip"]
 

@@ -9,7 +9,7 @@ import unittest
 import urllib.error
 from unittest import mock
 
-import openmeteo_client as client
+from agrifutur.clients import openmeteo_client as client
 
 COLONNES_CONTRAT = ["id_commune", "date", "t_min", "t_max", "t_moy", "precip"]
 

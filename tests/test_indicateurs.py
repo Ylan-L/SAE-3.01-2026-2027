@@ -3,7 +3,7 @@
 Lancer :  python generer_series_test.py && python test_indicateurs.py     (hors-ligne, sans API)
 """
 import csv
-from indicateurs import (gdd_jour, ra_mm_par_jour, et0_hargreaves, annee_campagne,
+from agrifutur.calcul.indicateurs import (gdd_jour, ra_mm_par_jour, et0_hargreaves, annee_campagne,
                          indicateurs_horizon)
  
 MAIS = {"nom": "Maïs grain", "t_base_c": 6, "gdd_maturite_cj": 1600, "seuil_gel_c": 0,

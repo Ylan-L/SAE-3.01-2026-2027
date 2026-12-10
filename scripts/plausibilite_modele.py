@@ -78,8 +78,7 @@ def main():
     import pymysql
     from dotenv import load_dotenv
     racine = Path(__file__).resolve().parent.parent
-    sys.path += [str(racine), str(racine / "Dossier Partie DEV")]
-    from series_contrat import recuperer_series
+    from agrifutur.contrat.series_contrat import recuperer_series
 
     load_dotenv()
     con = pymysql.connect(host=os.environ["DB_HOST"], database=os.environ["DB_NAME"],

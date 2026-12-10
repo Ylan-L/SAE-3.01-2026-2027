@@ -13,10 +13,9 @@ from dotenv import load_dotenv
 
 # series_contrat.py et openmeteo_client.py (pôle DEV) ne sont pas dans ce dossier.
 RACINE = Path(__file__).resolve().parent.parent
-sys.path += [str(RACINE), str(RACINE / "Dossier Partie DEV")]
 
-from indicateurs import ligne_fait, sql_insert
-from series_contrat import recuperer_series
+from agrifutur.calcul.indicateurs import ligne_fait, sql_insert
+from agrifutur.contrat.series_contrat import recuperer_series
 
 MODELE = "CMCC_CM2_VHR4"
 CULTURES = ("Blé tendre hiver", "Orge hiver", "Colza hiver", "Maïs grain",

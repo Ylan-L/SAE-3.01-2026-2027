@@ -18,7 +18,7 @@ Le contrat décrit `recuperer_serie` (liste de dicts) ; ce module renvoie un dic
 import logging
 import urllib.error
 
-import openmeteo_client as client
+from agrifutur.clients import openmeteo_client as client
 
 log = logging.getLogger(__name__)
 

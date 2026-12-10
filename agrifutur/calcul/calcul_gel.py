@@ -17,7 +17,7 @@ import sys
 import pymysql
 from dotenv import load_dotenv
 
-from indicateurs import ligne_fait, sql_insert
+from agrifutur.calcul.indicateurs import ligne_fait, sql_insert
 
 load_dotenv()                                   # lit .env 
 

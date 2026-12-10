@@ -1,6 +1,6 @@
 # exporter_echantillon.py : échantillon RÉEL au format du contrat
 import csv
-from openmeteo_client import _appel_api
+from agrifutur.clients.openmeteo_client import _appel_api
 
 MODELE = "MRI_AGCM3_2_S"
 IDS = {1, 4}                                   # id_commune : Lille, Reims

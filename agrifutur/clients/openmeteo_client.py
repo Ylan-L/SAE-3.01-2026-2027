@@ -18,7 +18,8 @@ BASE_URL = "https://climate-api.open-meteo.com/v1/climate"
 # Observations passées (réanalyse ERA5) : sert à vérifier qu'un modèle est plausible
 # sur une période où l'on sait ce qui s'est réellement passé.
 ARCHIVE_URL = "https://archive-api.open-meteo.com/v1/archive"
-CACHE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "cache")
+RACINE = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+CACHE_DIR = os.path.join(RACINE, "data", "cache")
 
 # 🔑 CLÉ API (facultative). Sans clé : API gratuite, limitée à 10 000 appels par jour
 #    et PAR ADRESSE IP — toute la salle partage la même. Avec la clé fournie sur Moodle :
@@ -28,7 +29,7 @@ CACHE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "ca
 #    JAMAIS dans le code : .env est exclu de Git par le .gitignore du kit.
 #    Si la clé est absente, invalide ou expirée, le client repasse tout seul sur l'API
 #    gratuite : l'application continue de fonctionner.
-DOSSIER = os.path.dirname(os.path.abspath(__file__))
+DOSSIER = RACINE
 
 
 def _lire_cle():

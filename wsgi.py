@@ -2,7 +2,7 @@ import sys
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent
-for dossier in (RACINE, RACINE / "Dossier Partie DEV", RACINE / "Dossier Partie DATA"):
-    sys.path.insert(0, str(dossier))
+if str(RACINE) not in sys.path:
+    sys.path.insert(0, str(RACINE))
 
 from app import app as application

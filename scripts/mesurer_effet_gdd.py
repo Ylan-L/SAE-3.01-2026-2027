@@ -14,10 +14,9 @@ import pymysql
 from dotenv import load_dotenv
 
 RACINE = Path(__file__).resolve().parent.parent
-sys.path += [str(RACINE), str(RACINE / "Dossier Partie DEV")]
 
-from indicateurs import indicateurs_horizon      
-from series_contrat import recuperer_series      
+from agrifutur.calcul.indicateurs import indicateurs_horizon      
+from agrifutur.contrat.series_contrat import recuperer_series      
 
 MODELE = "MRI_AGCM3_2_S"
 COMMUNES = ("Brest", "Montpellier")

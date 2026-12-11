@@ -3,7 +3,7 @@
 Lancer :  python test_gdd.py     (sans base ni API)"""
 import datetime
 
-from calcul_gdd import gdd_saison
+from agrifutur.calcul.calcul_gdd import gdd_saison
 
 MAIS = {"nom": "Maïs grain", "t_base_c": 6, "gdd_maturite_cj": 1600}
 

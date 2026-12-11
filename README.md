@@ -70,8 +70,12 @@ Les fenêtres de campagne et les seuils de verdict affichés sont des **choix d'
  
 | Élément | Contenu |
 |---|---|
-| `Dossier Partie DATA/` | Scripts SQL (création et chargement), référentiel cultures/communes, `indicateurs.py`, `precalcul_grille.py`, `verifier_grille.py`, jeux d'essais et tests |
-| `Dossier Partie DEV/` | Pages de l'application (HTML/CSS/JS), client API Open-Meteo, API Flask |
+| `agrifutur/` | Package Python structuré par fonction (`calcul/`, `clients/`, `contrat/`) |
+| `scripts/` | Scripts exécutables en mode module (`precalcul_grille.py`, `verifier_grilles.py`, etc.) |
+| `tests/` | Suite de tests unitaires et d'intégration (`pytest`) |
+| `data/` | Jeux de données de référence, échantillons et cache local |
+| `sql/` | Scripts SQL de création et d'alimentation des tables |
+| `app.py` / `wsgi.py` | Application Flask et point d'entrée WSGI |
 | `Fichiers .md/` | Documents de suivi (cahier de suivi, revue de sprint, journal d'usage de l'IA…) |
 | `CONTRAT-INTERFACE.md` | Format d'échange entre les pôles DEV et DATA |
 | `Décisions_data.md` | Décisions de calcul, dont la règle du seuil de gel |
@@ -96,8 +100,7 @@ pip install -r requirements.txt
 **Tester le module de calcul, hors ligne et sans API ni base :**
  
 ```bash
-python "Dossier Partie DATA/generer_series_test.py"
-python "Dossier Partie DATA/test_indicateurs.py"
+python -m pytest -q
 ```
  
 Les 16 tests comparent le résultat du module à des valeurs calculées à la main (GDD avec plafond, seuil de gel strict, valeur manquante, année sans gel, entrées invalides…).
@@ -107,7 +110,7 @@ Les 16 tests comparent le résultat du module à des valeurs calculées à la ma
 Pour s'assurer que les valeurs affichées sont bien celles de la base, `verifier_grille.py` retélécharge les séries réelles, recalcule les 160 faits avec le même code que le précalcul, puis les compare à `fact_indicateur` et à ce que renvoie l'API.
  
 ```bash
-python "Dossier Partie DATA/verifier_grille.py" [adresse_du_site] [--commune Nom]
+python -m scripts.verifier_grilles [adresse_du_site] [--commune Nom]
 ```
  
 Résultat du jalon 3 : **160 faits sur 160 identiques** à la base, et jours de gel renvoyés par l'API identiques à la base. Le rapport est dans `rapport_verification.md`. Cette vérification prouve la reproductibilité du calcul et la cohérence base / API ; la justesse des formules est vérifiée par `test_indicateurs.py`.

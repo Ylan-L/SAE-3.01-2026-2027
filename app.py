@@ -8,7 +8,7 @@ from flask import Flask, jsonify, request, send_from_directory
 
 
 BASE_DIR = Path(__file__).resolve().parent
-MAQUETTE_DIR = BASE_DIR / "Dossier Partie DEV" / "SAE301_Code_appli"
+MAQUETTE_DIR = BASE_DIR / "front"
 
 load_dotenv(BASE_DIR / ".env")
 app = Flask(__name__)

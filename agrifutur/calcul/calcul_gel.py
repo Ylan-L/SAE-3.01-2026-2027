@@ -9,7 +9,7 @@ latitude des communes (dim_commune) -> plus aucune valeur recopiée à la main.
 Prérequis :  pip install pymysql python-dotenv
 Identifiants de la base de données : dans le fichier .env 
 
-Usage (depuis "Dossier Partie DATA") :  python calculer_gel.py
+Usage, depuis la racine du dépôt : python -m agrifutur.calcul.calcul_gel
 """
 import os
 import sys

@@ -36,8 +36,8 @@ Exemple (une ligne) : `1,2000-07-01,8.6,19.1,14.5,0.09` (Lille, 1er juillet 2000
 - les erreurs claires (API en erreur, réponse vide, timeout) : DEV les signale, DATA n'a pas à les deviner ;
 - le **cache** et les nouvelles tentatives en cas de limite de débit (quota gratuit : 10 000 appels par jour et par adresse IP).
 **Fichiers d'exemple pour tester sans l'API :**
-- `Dossier Partie DEV/series-reel-MRI_AGCM3_2_S.csv` : échantillon **réel** (Lille et Reims, modèle MRI_AGCM3_2_S, 01/07/2000-31/12/2003 et 01/07/2040-31/12/2043), produit par `exporter_échantillons(DEV).py` ;
-- `Dossier Partie DATA/series_test.csv` : jeu **synthétique** dont les résultats sont connus d'avance.
+- `data/series-reel-MRI_AGCM3_2_S.csv` : échantillon **réel** (Lille et Reims, modèle MRI_AGCM3_2_S, 01/07/2000-31/12/2003 et 01/07/2040-31/12/2043), produit par `scripts/exporter_echantillons.py` ;
+- `data/series_test.csv` : jeu **synthétique** dont les résultats sont connus d'avance.
 ## 3. DATA → DEV : le module de calcul et les faits
  
 **Calculer et enregistrer un fait :**

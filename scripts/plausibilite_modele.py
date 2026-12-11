@@ -8,7 +8,7 @@ Les séries des modèles sont lues via series_contrat.py : ce sont les mêmes qu
 (elles sont déjà dans le cache disque, donc normalement aucun appel de plus à l'API Climate).
 Un seul appel est fait à l'API Historical Weather.
 
-Usage, depuis la racine du dépôt : python "Dossier Partie DATA/plausibilite_modeles.py"
+Usage, depuis la racine du dépôt : python -m scripts.plausibilite_modele
 
 Choix : jours comptés sur l'ANNÉE CIVILE entière (gel : t_min < 0 °C ; chaleur : t_max > 30 °C),
 et non sur les fenêtres de saison d'indicateurs.py. Ce contrôle sert à juger les modèles, pas à

@@ -10,11 +10,11 @@ fact_indicateur. Optionnel : on compare aussi avec ce que renvoie l'API déploy�
    fact_indicateur  --(API déployée)------------> jours_gel affiché    == fact_indicateur ?
 
 Usage :
-    python "Dossier Partie DATA/verifier_grille.py" # base <-> recalcul
-    python "Dossier Partie DATA/verifier_grille.py" https://sae301-grp5.alwaysdata.net
-    python "Dossier Partie DATA/verifier_grille.py" --commune Lille          # une seule commune (test)
+    python -m scripts.verifier_grilles # base <-> recalcul
+    python -m scripts.verifier_grilles https://sae301-grp5.alwaysdata.net
+    python -m scripts.verifier_grilles --commune Lille          # une seule commune (test)
 
-Les séries téléchargées sont gardées dans Dossier Partie DATA/preuves/ (JSON) : relancer ne rappelle
+Les séries téléchargées sont gardées dans preuves/grilles/ (JSON) : relancer ne rappelle
 pas l'API, et ces fichiers sont la trace de ce qui a été recalculé.
 Sorties : preuves/rapport_verification.md (tableau pour le rapport) ; code retour 1 si écart réel.
 """
@@ -36,7 +36,7 @@ from agrifutur.calcul.indicateurs import ligne_fait
 from agrifutur.contrat.series_contrat import recuperer_series                           
 from scripts.precalcul_grille import MODELE, CULTURES, ecarter_incoherents, en_float   
 
-DOSSIER_PREUVES = Path(__file__).resolve().parent / "preuves"
+DOSSIER_PREUVES = RACINE / "preuves" / "grilles"
 CHAMPS = ("gdd_saison_cj", "maturite_atteinte_pct", "jours_gel", "jours_stress_thermique",
           "jours_t_optimale", "pluie_saison_mm", "bilan_hydrique_mm", "nb_annees_calculees")
 TOL = 0.051    # colonnes DECIMAL(.,1) : les deux côtés sont arrondis à 1 décimale
@@ -50,7 +50,7 @@ def egal(a, b):
 
 def serie_commune(c, an_debut, an_fin):
     """Série de la commune : lue dans preuves/ si déjà téléchargée, sinon appelée via le client DEV."""
-    DOSSIER_PREUVES.mkdir(exist_ok=True)
+    DOSSIER_PREUVES.mkdir(parents=True, exist_ok=True)
     fichier = DOSSIER_PREUVES / f"serie_{c['code_insee']}_{MODELE}_{an_debut}-{an_fin}.json"
     if fichier.exists():
         return json.loads(fichier.read_text(encoding="utf-8")), "cache"
@@ -144,7 +144,7 @@ def main():
     con.close()
 
     total = n_ok + n_ecart + n_manquant
-    DOSSIER_PREUVES.mkdir(exist_ok=True)
+    DOSSIER_PREUVES.mkdir(parents=True, exist_ok=True)
     entete = [
         "# Vérification de la grille pré-calculée",
         "",

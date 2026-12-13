@@ -43,3 +43,49 @@ Impact mesuré : à Toulouse pour le maïs grain sur 2021-2050, MRI_AGCM3_2_S do
 Test associé : aucun test automatique côté JS à ce jour (vérifié dans l'interface sur Toulouse / maïs grain).
 
 Limite : cette règle est une convention d'équipe qui détecte un désaccord de classe (passage d'un seuil), pas l'amplitude continue de l'écart ; de plus, avec 2 modèles seulement, le maximum atteignable reste de 4/5.
+
+Décision n°5 : calcul du décalage des zones de culture et accord entre les modèles climatiques
+
+Pour étudier le décalage des zones de culture à l'horizon 2050, nous avons choisi de comparer les verdicts de viabilité entre la période de référence (1991-2020) et la période projetée (2021-2050), pour chaque combinaison commune-culture.
+
+Le script decalage_zones.py exploite les 640 faits précalculés de notre base (16 communes × 10 cultures × 2 horizons × 2 modèles climatiques).
+
+Pour chaque période, nous calculons la moyenne des indicateurs disponibles des deux modèles MRI_AGCM3_2_S et CMCC_CM2_VHR4 (gel, stress thermique, bilan hydrique et maturité), puis nous appliquons les règles du verdict global définies dans la décision n°3.
+
+Nous avons attribué une valeur numérique à chaque verdict :
+
+- Non viable = 0 ;
+- À risque = 1 ;
+- Viable = 2.
+
+La comparaison des deux périodes permet de déterminer trois évolutions possibles :
+
+- Amélioration : le verdict futur est supérieur au verdict de référence ;
+- Dégradation : le verdict futur est inférieur au verdict de référence ;
+- Stable : les deux verdicts sont identiques.
+
+Pourquoi : cette méthode permet d'identifier les communes dans lesquelles les conditions agro-climatiques pourraient devenir plus ou moins favorables à une culture d'ici 2050. Nous avons choisi de calculer la moyenne des indicateurs avant d'appliquer les règles du verdict afin de conserver la même méthode de calcul que celle utilisée dans notre application web (api.js).
+
+Accord entre les modèles : pour tenir compte de l'incertitude climatique, nous calculons également l'évolution indépendamment pour chaque modèle. L'accord est considéré comme positif uniquement lorsque les deux modèles donnent la même évolution que celle obtenue à partir de la moyenne des indicateurs.
+
+Cette vérification complète la décision n°4, qui concerne la confiance accordée aux résultats d'une période donnée.
+
+Impact mesuré : sur les 160 combinaisons commune-culture étudiées, nous obtenons :
+
+- 13 améliorations (8,1 %) ;
+- 12 dégradations (7,5 %) ;
+- 135 situations stables (84,4 %).
+
+Ainsi, 25 combinaisons sur 160 changent de verdict entre les deux périodes, soit environ 15,6 %.
+
+Par exemple, pour le maïs grain, Strasbourg passe de « À risque » à « Viable », tandis que Lyon passe de « Viable » à « À risque ». Dans ces deux cas, les deux modèles climatiques confirment le sens de l'évolution.
+
+Les résultats sont exportés dans le fichier preuves/decalage_zones.csv afin de permettre leur analyse et leur exploitation par le pôle DEV.
+
+Tests associés : test_decalage_zones.py contient 32 tests unitaires vérifiant les seuils de verdict, les neuf transitions possibles entre les verdicts, la gestion des données manquantes, les doublons, les grilles incomplètes et les désaccords entre modèles. Les 32 tests réussissent.
+
+Limites : les seuils de viabilité restent des conventions d'équipe (décision n°3). Une situation stable ne signifie pas que les conditions climatiques sont identiques, car les indicateurs peuvent évoluer sans franchir les seuils de classification.
+
+De plus, la moyenne des indicateurs peut entraîner un changement de verdict alors que les deux modèles conservent individuellement leur verdict initial. Ce comportement est couvert par le test test_deux_modeles_stables_mais_moyenne_degradee.
+
+Enfin, notre étude repose sur 16 communes de référence et deux modèles climatiques. Elle permet d'identifier des tendances locales d'évolution de la viabilité agricole, mais ne permet pas de délimiter précisément les futures zones de culture sur l'ensemble du territoire français.

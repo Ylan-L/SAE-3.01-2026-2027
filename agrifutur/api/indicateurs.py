@@ -60,5 +60,5 @@ def enregistrer(app, get_connection):
                         "lignes": [propre(l) for l in lignes]})
 
 # Exemple dans votre fichier principal :
-#   from api_indicateurs import enregistrer
+#   from agrifutur.api.indicateurs import enregistrer
 #   enregistrer(app, get_connection)

@@ -13,7 +13,7 @@ c'est le rôle de test_indicateurs.py (calculs faits à la main).
 Les séries viennent du cache disque de series_contrat.py (les mêmes que pour la grille). Si le cache
 a été supprimé, le script rappelle l'API : prévoir du quota.
 
-Usage, depuis la racine du dépôt : python "Dossier Partie DATA/controle_qualite_faits.py"
+Usage, depuis la racine du dépôt : python -m scripts.controle_qualite_faits
 """
 import os
 import sys

@@ -2,7 +2,7 @@
 
 Pour chaque commune : une série climatique (client DEV), puis pour chaque culture et chaque
 horizon : calcul des indicateurs (indicateurs.py) et écriture dans fact_indicateur.
-Usage, depuis la racine du dépôt : python "Dossier Partie DATA/precalcul_grille.py"
+Usage, depuis la racine du dépôt : python -m scripts.precalcul_grille
 """
 import os
 import sys

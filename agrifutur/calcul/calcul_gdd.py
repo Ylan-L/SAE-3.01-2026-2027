@@ -9,7 +9,7 @@ latitude des communes (dim_commune).
 Prérequis :  pip install pymysql python-dotenv
 Identifiants de la base de données : dans le fichier .env
 
-Usage (depuis "Dossier Partie DATA") :  python calcul_gdd.py
+Usage, depuis la racine du dépôt : python -m agrifutur.calcul.calcul_gdd
 """
 import os
 import sys

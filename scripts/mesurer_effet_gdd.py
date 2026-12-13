@@ -4,7 +4,7 @@ Compare deux traitements :
   écartés  : le jour est ignoré (ce que fait precalcul_grille.py)
   inversés : t_min et t_max sont échangés (test de sensibilité, pas une correction validée)
 
-Usage, depuis la racine du dépôt : python "Dossier Partie DATA/mesurer_effet_gdd.py"
+Usage, depuis la racine du dépôt : python -m scripts.mesurer_effet_gdd
 """
 import os
 import sys

@@ -11,9 +11,9 @@ Par défaut, le script fonctionne en mode simulation (dry-run) : il compte les
 lignes concernées sans rien supprimer. Ajouter --executer pour appliquer.
 
 Usage, depuis la racine du dépôt :
-    python "Dossier Partie DATA/purge_rgpd.py"
-    python "Dossier Partie DATA/purge_rgpd.py" --executer
-    python "Dossier Partie DATA/purge_rgpd.py" --session abc123 --executer
+    python -m scripts.purge_rgpd
+    python -m scripts.purge_rgpd --executer
+    python -m scripts.purge_rgpd --session abc123 --executer
 """
 import argparse
 import os

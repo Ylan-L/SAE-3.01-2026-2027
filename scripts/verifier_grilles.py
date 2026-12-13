@@ -16,7 +16,7 @@ Usage :
 
 Les séries téléchargées sont gardées dans preuves/grilles/ (JSON) : relancer ne rappelle
 pas l'API, et ces fichiers sont la trace de ce qui a été recalculé.
-Sorties : preuves/rapport_verification.md (tableau pour le rapport) ; code retour 1 si écart réel.
+Sorties : preuves/grilles/rapport_verification.md (tableau pour le rapport) ; code retour 1 si écart réel.
 """
 import argparse
 import datetime

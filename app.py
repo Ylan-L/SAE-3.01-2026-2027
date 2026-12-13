@@ -31,12 +31,27 @@ def connexion():
 
 @app.route("/")
 def index():
-    return send_from_directory(MAQUETTE_DIR, "index.html")
+    return send_from_directory(MAQUETTE_DIR / "html", "index.html")
 
 
-@app.route("/<path:filename>")
-def fichiers_maquette(filename):
-    return send_from_directory(MAQUETTE_DIR, filename)
+@app.route("/<page>.html")
+def page_html(page):
+    return send_from_directory(MAQUETTE_DIR / "html", page + ".html")
+
+
+@app.route("/css/<path:filename>")
+def fichiers_css(filename):
+    return send_from_directory(MAQUETTE_DIR / "css", filename)
+
+
+@app.route("/js/<path:filename>")
+def fichiers_js(filename):
+    return send_from_directory(MAQUETTE_DIR / "js", filename)
+
+
+@app.route("/img/<path:filename>")
+def fichiers_img(filename):
+    return send_from_directory(MAQUETTE_DIR / "img", filename)
 
 
 @app.route("/sante")

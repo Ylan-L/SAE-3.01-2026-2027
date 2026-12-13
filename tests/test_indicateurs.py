@@ -1,7 +1,7 @@
 from pathlib import Path
 # -*- coding: utf-8 -*-
 """Jeu d'essais du module indicateurs — résultats attendus CALCULÉS À LA MAIN (commentaires).
-Lancer :  python generer_series_test.py && python test_indicateurs.py     (hors-ligne, sans API)
+Lancer :  python -m pytest -q tests/test_indicateurs.py     (hors-ligne, sans API)
 """
 import csv
 from agrifutur.calcul.indicateurs import (gdd_jour, ra_mm_par_jour, et0_hargreaves, annee_campagne,

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Tests unitaires hors-ligne pour purge_rgpd.py (sans connexion AlwaysData)."""
-from purge_rgpd import effacer_session, purger_sessions_expirees
+from scripts.purge_rgpd import effacer_session, purger_sessions_expirees
 
 
 class FauxCurseur:

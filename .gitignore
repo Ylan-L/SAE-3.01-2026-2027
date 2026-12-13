@@ -3,9 +3,7 @@ __pycache__/
 *.pyc
 data/cache/
 .env
-Dossier Partie DATA/preuves/serie_*.json
 .vscode/
-preuves/
+preuves/grilles/serie_*.json
 .venv/
 .pytest_cache/
-scripts/preuves/

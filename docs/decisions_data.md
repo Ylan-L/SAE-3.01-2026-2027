@@ -27,3 +27,19 @@ Ce qui n'est pas sourcé : les seuils du verdict ci-dessus sont des conventions 
 Impact : le verdict change avec ces seuils. Exemple : à Toulouse pour le maïs grain sur 2021-2050, il est « à risque » à cause du bilan hydrique (-380 mm) et du stress thermique (14,6 jours/an).
 Limite : le bilan hydrique est la pluie moins l'ET0 (Hargreaves), sans coefficient cultural, et ne tient pas compte du besoin en eau de chaque culture (300 à 650 mm). Le verdict est indicatif, pas un conseil agronomique.
 Test associé : aucun à ce jour.
+
+Décision n°4 : règle de confiance (« Modérée » en cas de désaccord entre modèles)
+
+La confiance affichée dans l'application (api.js, fonction confiance) dépend du nombre de modèles disponibles, du nombre d'années calculées par période et de l'accord entre modèles :
+
+- points de base : 1 modèle = 1 pt, 2 modèles = 2 pts, 3 modèles ou plus = 3 pts ; plus 1 pt pour 10 à 19 années ou 2 pts pour 20 années et plus (maximum 5 barres) ;
+- désaccord : si, pour au moins un des quatre indicateurs (gel, chaleur, eau, maturité), les modèles donnent des statuts différents (« favorable », « à surveiller », « à risque »), le score est plafonné à 3 barres ;
+- niveau affiché : 4 ou 5 barres = « Bonne », 3 barres = « Modérée », 1 ou 2 barres = « Faible ».
+
+Pourquoi : afficher « Bonne » dès que deux modèles existent masquerait le fait que les modèles ne conduisent pas au même diagnostic sur un indicateur.
+
+Impact mesuré : à Toulouse pour le maïs grain sur 2021-2050, MRI_AGCM3_2_S donne environ 12 jours/an de stress thermique (« à surveiller ») contre 17 jours/an avec CMCC_CM2_VHR4 (« à risque »). Sans cette règle, la confiance serait « Bonne » (2 + 2 = 4 barres) ; avec cette règle, elle est ramenée à « Modérée » (3 barres).
+
+Test associé : aucun test automatique côté JS à ce jour (vérifié dans l'interface sur Toulouse / maïs grain).
+
+Limite : cette règle est une convention d'équipe qui détecte un désaccord de classe (passage d'un seuil), pas l'amplitude continue de l'écart ; de plus, avec 2 modèles seulement, le maximum atteignable reste de 4/5.

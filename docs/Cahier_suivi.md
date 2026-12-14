@@ -213,3 +213,124 @@ SAÉ 3.01 « Climat & Cultures »
 - Cultures sans faits à ce stade : betterave sucrière, pomme de terre, soja, tournesol, olivier
 - Reste à faire pour J4 : second modèle climatique, indicateurs multiples exposés par l'API
   (GDD, stress thermique, bilan hydrique), validation des seuils de verdict affichés
+
+## Semaine 49 — Du premier bilan au sprint 2 (J4 · DATA)
+
+**Fait**
+- Nous avons repris les résultats du premier sprint pour préparer le J4. La grille de départ
+  couvrait 16 communes, 5 cultures, 2 périodes et un seul modèle, soit 160 faits.
+  Les jours de gel étaient déjà visibles dans l’application.
+- Nous avons distingué les indicateurs déjà calculés en base de ceux que la route
+  `/api/indicateurs` transmettait à l’interface. Ce bilan nous a permis de cibler les
+  vérifications à faire avant d’afficher les autres indicateurs.
+
+**Bloquants rencontrés**
+- **Effectif réduit pendant le J4.** Nous étions six au démarrage du projet. Au cours du
+  sprint 2, nous nous sommes retrouvés à deux ou trois membres actifs selon les périodes.
+  La charge de travail s’est donc concentrée sur moins de personnes. Il est devenu plus
+  difficile de mener en parallèle les contrôles en base, les tests, la rédaction des
+  livrables et l’intégration avec le pôle DEV.
+
+**Décisions pour le sprint 2**
+- Nous avons donné la priorité aux calculs et à leur vérification. Pour chaque indicateur,
+  l’objectif était de pouvoir expliquer la formule, reproduire un exemple à la main et
+  comparer le résultat avec la base et l’application.
+- Nous avons retenu deux périodes de 30 ans pour comparer les résultats des modèles,
+  de 1991 à 2020 pour la référence et de 2021 à 2050 pour la projection.
+
+## Semaine 50 — Enrichissement et contrôle de la grille (J4 · DATA)
+
+**Fait**
+- **Degrés-jours de croissance (GDD) et maturité.** Nous avons vérifié le calcul à la main,
+  puis en SQL sur Lille et Reims. Les 5 tests de `test_gdd.py` ont réussi. Nous avons aussi
+  vérifié la cohérence entre la chaleur accumulée et le pourcentage de maturité affiché.
+- **Mise en ligne.** Nous avons complété la réponse de l’API avec les indicateurs manquants,
+  notamment le stress thermique, la pluie saisonnière et le bilan hydrique. Nous avons
+  comparé les valeurs en base avec celles de l’application pour le maïs grain à Toulouse.
+- **Deux modèles et dix cultures.** Nous avons étendu la grille aux 10 cultures et ajouté
+  `CMCC_CM2_VHR4` à `MRI_AGCM3_2_S`. Après un essai sur Lille sans écriture en base,
+  nous avons contrôlé les **640 faits** attendus pour 16 communes × 10 cultures × 2 périodes
+  × 2 modèles.
+- **Qualité des données.** Le script `controle_qualite_faits.py` a comparé les 640 faits
+  recalculés aux valeurs stockées. Le contrôle final n’a relevé aucun écart ni anomalie
+  de valeur. Nous avons aussi vérifié le nombre d’années prises en compte par période.
+- **Plausibilité.** À Toulouse, nous avons comparé les deux modèles à la réanalyse ERA5-Land
+  sur 1991–2020. Les deux modèles donnent moins de jours de gel que la référence.
+  CMCC donne davantage de jours au-dessus de 30 °C. Ce contrôle reste limité à une commune.
+- **Décalage des zones de culture.** Le script `decalage_zones.py` compare les verdicts de
+  viabilité entre les deux périodes. Sur les 160 couples commune-culture, nous obtenons
+  **13 améliorations, 12 dégradations et 135 verdicts stables**. Les modèles indiquent la
+  même évolution pour 129 couples et divergent pour 31. Nous avons conservé le détail dans
+  [l’export CSV](../preuves/decalage_zones.csv). Les 32 tests de `test_decalage_zones.py`
+  ont réussi.
+- **RGPD.** Nous avons examiné les identifiants de session, les requêtes paramétrées et le
+  stockage local des favoris et des préférences. Nous avons développé `purge_rgpd.py`
+  pour traiter les sessions de plus de 30 jours et permettre l’effacement ciblé d’une session.
+  Les 7 tests hors ligne ont réussi. La simulation n’a trouvé aucune ligne expirée.
+
+**Bloquants rencontrés**
+- Le premier comptage donnait 644 faits au lieu de 640. Les 4 lignes supplémentaires
+  provenaient des essais du J3 sur Lille et Reims. Nous avons corrigé le contrôle pour
+  distinguer ces essais des deux horizons de 30 ans.
+- Certaines journées présentaient une température minimale supérieure à la maximale.
+  Nous avons mesuré l’effet de leur exclusion sur les GDD et ajouté un test de ce cas.
+- La confiance affichée pouvait être « Bonne » même lorsque les modèles donnaient des
+  statuts différents. Nous avons plafonné la confiance à « Modérée » en cas de désaccord
+  sur au moins un indicateur.
+- La requête de purge initiale protégeait la valeur `REF` alors que les données de référence
+  utilisent `global`. Nous avons corrigé cette exclusion et rétabli la condition sur les
+  30 jours avant de vérifier le fonctionnement du script en simulation.
+
+**Décisions et constats pour la suite**
+- Nous avons consigné dans [le registre des décisions DATA](decisions_data.md) le traitement
+  des journées incohérentes (nº 2), les seuils du verdict global (nº 3), le niveau de
+  confiance (nº 4) et la comparaison des verdicts entre périodes (nº 5).
+- Pour chaque période, nous calculons la moyenne des indicateurs des deux modèles avant
+  d’appliquer les seuils du verdict. Nous comparons aussi les évolutions de chaque modèle
+  séparément. Un verdict stable peut masquer une dégradation du bilan hydrique ou une
+  hausse du stress thermique.
+
+## Semaine 51 — Vérification des indicateurs et documentation (J4 · DATA)
+
+*Point d’avancement au 14 décembre 2026.*
+
+**Fait**
+- **Bilan hydrique.** Nous avons vérifié le calcul des précipitations moins
+  l’évapotranspiration de référence (ET0). Nous avons repris à la main un exemple à
+  Toulouse, du calcul du rayonnement extraterrestre à sa conversion en millimètres d’eau.
+  Les 7 tests de `test_bilan_hydrique.py` ont réussi, dont deux fondés sur des exemples
+  du document FAO-56.
+- **Choix de la température moyenne.** Pour le maïs grain à Toulouse, nous avons comparé
+  la température moyenne fournie par Open-Meteo à la moyenne des températures minimale
+  et maximale. L’écart maximal sur le bilan hydrique atteint 1,7 mm par saison, sans
+  changement de verdict sur cet exemple. Nous avons documenté ce choix dans la décision nº 6.
+- **Stress thermique.** Pour le maïs grain, le calcul du GDD plafonne la température
+  maximale à 30 °C. Le compteur de stress utilise la température maximale d’origine et
+  compte uniquement les jours où elle dépasse 35 °C. Nous avons vérifié cette distinction
+  sur une semaine fictive, puis en SQL sur les données de Toulouse. Les 7 tests de
+  `test_stress_thermique.py` ont réussi.
+- **Résultats à Toulouse.** Entre 1991–2020 et 2021–2050, le nombre moyen de jours de
+  stress par an pour le maïs grain passe de 6,6 à 12,4 avec MRI et de 6,8 à 16,9 avec CMCC.
+  Le déficit hydrique moyen des deux modèles se creuse de 84,8 mm par saison.
+- **Vérification d’ensemble.** La commande `python -m pytest -q tests/ scripts/test_purge_rgpd.py`
+  a donné **96 tests réussis et 15 sous-tests réussis** sur la version du 14 décembre.
+- **Livrables.** Nous avons mis à jour la [conception RGPD](Conception_RGPD_DATA.pdf)
+  et réorganisé la [fiche DATA](Fiche_DATA.pdf) par jalon en conservant les captures,
+  les tableaux et les liens. Les deux PDF sont disponibles dans le dépôt.
+
+**Bloquants rencontrés**
+- L’API Climate ne fournit pas directement l’ET0 pour les séries utilisées. Nous avons
+  vérifié l’estimation par la méthode de Hargreaves en utilisant la latitude de la commune
+  et le jour de l’année pour calculer le rayonnement.
+- Les tests de purge utilisent un curseur simulé. La simulation sur la base n’a trouvé
+  aucune session expirée, ce qui ne permet pas de constater une suppression effective.
+
+**Points à suivre avec le pôle DEV**
+- Vérifier sur une base de test qu’une session expirée est supprimée et que les sessions
+  récentes et les faits `global` restent intacts.
+- Vérifier les droits du compte utilisé par l’application, mettre la politique de
+  confidentialité en accord avec le fonctionnement sans compte et examiner les conditions
+  de mémorisation automatique du dernier choix.
+- Préparer la revue du sprint 2 avec un exemple de désaccord entre modèles et préciser les
+  limites de l’analyse. Les seuils de viabilité restent des choix d’équipe et les
+  16 communes étudiées ne permettent pas de tracer des frontières agricoles précises.

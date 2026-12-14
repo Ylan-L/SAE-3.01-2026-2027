@@ -89,3 +89,47 @@ Limites : les seuils de viabilité restent des conventions d'équipe (décision 
 De plus, la moyenne des indicateurs peut entraîner un changement de verdict alors que les deux modèles conservent individuellement leur verdict initial. Ce comportement est couvert par le test test_deux_modeles_stables_mais_moyenne_degradee.
 
 Enfin, notre étude repose sur 16 communes de référence et deux modèles climatiques. Elle permet d'identifier des tendances locales d'évolution de la viabilité agricole, mais ne permet pas de délimiter précisément les futures zones de culture sur l'ensemble du territoire français.
+
+Décision n°6 : estimation de l'évapotranspiration par Hargreaves et choix de la température moyenne
+
+Pour calculer le bilan hydrique climatique, nous utilisons la méthode de Hargreaves afin d'estimer l'évapotranspiration de référence (ET0), conformément aux consignes du J4.1.
+
+La formule utilisée dans indicateurs.py est la suivante :
+
+ET0 = 0,0023 × Ra × (t_moy + 17,8) × √(t_max − t_min)
+
+Le rayonnement extraterrestre (Ra) est calculé à partir de la latitude de la commune et du numéro du jour dans l'année. Il est ensuite multiplié par le coefficient 0,408 afin de convertir les MJ/m²/jour en équivalent d'évaporation en mm/jour.
+
+Le bilan hydrique correspond à la somme des précipitations moins l'évapotranspiration de référence sur la saison de la culture. Nous calculons ensuite la moyenne des bilans saisonniers sur les années exploitables de chaque horizon.
+
+Choix retenu : nous utilisons en priorité la température moyenne journalière fournie par Open-Meteo (temperature_2m_mean). Lorsqu'elle est absente, nous utilisons la moyenne des températures minimale et maximale : (t_min + t_max) / 2.
+
+Les journées dont les températures minimale ou maximale sont absentes sont ignorées. Les journées incohérentes sont écartées conformément à la décision n°2. Une précipitation manquante est traitée comme une valeur nulle (0 mm), conformément au contrat d'interface.
+
+Pourquoi : la méthode de Hargreaves permet d'estimer l'évapotranspiration à partir des données disponibles dans nos séries climatiques, sans nécessiter directement l'humidité de l'air ni la vitesse du vent. L'utilisation prioritaire de la température moyenne fournie par Open-Meteo permet de conserver la cohérence avec notre contrat d'interface DEV-DATA.
+
+La FAO utilise une définition standardisée de la température moyenne reposant sur (t_min + t_max) / 2. Notre choix constitue donc une adaptation de cette convention.
+
+Impact mesuré : une comparaison effectuée sur le maïs grain à Toulouse, pour les deux horizons et les deux modèles climatiques, donne les résultats suivants :
+
+- MRI, 1991-2020 : −297,6 mm avec notre méthode contre −299,3 mm avec la moyenne min/max ;
+- MRI, 2021-2050 : −363,0 mm contre −364,6 mm ;
+- CMCC, 1991-2020 : −291,8 mm contre −293,0 mm ;
+- CMCC, 2021-2050 : −396,0 mm contre −397,0 mm.
+
+L'écart maximal observé est de 1,7 mm par saison. Sur cet exemple, le choix de la température moyenne ne modifie ni le sens de l'évolution du bilan hydrique ni le verdict global de viabilité.
+
+Tests associés : test_bilan_hydrique.py contient 7 tests unitaires permettant de vérifier le calcul du rayonnement extraterrestre, la méthode de Hargreaves, les bilans hydriques positifs et négatifs ainsi que le cumul saisonnier et la moyenne sur plusieurs années.
+
+Deux tests utilisent directement les résultats de référence des exemples n°8 et n°20 du document FAO-56. Les 7 tests réussissent.
+
+Limites : la méthode de Hargreaves reste une estimation de l'évapotranspiration de référence. Elle n'a pas été calibrée localement avec la méthode de Penman-Monteith.
+
+Notre bilan hydrique ne prend pas en compte les réserves en eau du sol, l'irrigation, le ruissellement ni les coefficients culturaux propres à chaque plante. Le traitement des précipitations manquantes comme nulles peut également accentuer artificiellement le déficit hydrique.
+
+La comparaison des deux méthodes de calcul de la température moyenne reste limitée au maïs grain à Toulouse. Les résultats ne peuvent donc pas être généralisés à l'ensemble des communes et des cultures sans vérification supplémentaire.
+
+Source : Allen et al. (1998), FAO-56, Crop Evapotranspiration, chapitre 3, équations 9, 20 à 25 et 52, et chapitre 4, exemple n°20.
+
+https://www.fao.org/4/x0490e/x0490e07.htm
+https://www.fao.org/4/x0490e/x0490e08.htm

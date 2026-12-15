@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 Script d'effacement RGPD pour fact_indicateur (jalon 4, pôle DATA).
 

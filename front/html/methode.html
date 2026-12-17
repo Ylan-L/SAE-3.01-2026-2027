@@ -26,6 +26,8 @@
     <article class="evo-card"><h3>Données utilisées</h3>
       <p>Les séries journalières (températures minimale, moyenne, maximale et pluie) viennent de l’API Climate d’Open-Meteo (modèles CMIP6, environ 10 à 30 km de résolution). Elles sont récupérées côté serveur, utilisées pour calculer les indicateurs, puis non conservées.</p>
       <p>Les indicateurs calculés sont stockés dans la table de faits <code>fact_indicateur</code> (une ligne par commune, culture, période et modèle). Le site ne fait que lire cette table : il n’appelle jamais l’API météo à l’affichage.</p></article>
+    <article class="evo-card"><h3>Lire la fourchette</h3>
+      <p>Les bornes indiquent le minimum et le maximum des modèles pour une même période. Le verdict utilise leurs indicateurs moyens. Si les statuts divergent sur au moins un indicateur, la confiance reste au plus modérée. La fourchette ne donne aucune probabilité.</p></article>
     <article class="evo-card"><h3>Modèles et scénario</h3>
       <p>Plusieurs modèles climatiques peuvent être présents dans la base (par exemple MRI_AGCM3_2_S et CMCC_CM2_VHR4). Le nombre de modèles réellement disponible pour chaque résultat est indiqué dans la « confiance de la projection ».</p>
       <p>Le scénario d’émissions utilisé est élevé : c’est une référence pessimiste.</p></article>

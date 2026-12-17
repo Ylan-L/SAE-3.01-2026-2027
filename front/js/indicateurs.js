@@ -55,7 +55,7 @@
       return "<tr><td>" + AF.esc(m) + '</td><td class="num">' + (a !== null && a !== undefined ? AF.fmt(a, dec) : "—") + '</td><td class="num">' + (f !== null && f !== undefined ? AF.fmt(f, dec) : "—") +
         '</td><td class="num">' + (a !== null && a !== undefined && f !== null && f !== undefined ? AF.fmtS(f - a, dec) : "—") + "</td></tr>";
     }).join("");
-    return '<details class="box"><summary>Valeurs par modèle climatique</summary><div class="table-scroll"><table class="cmp"><thead><tr><th>Modèle</th><th class="num">' +
+    return '<details class="box"><summary>Valeurs par modèle climatique</summary><div class="table-scroll" tabindex="0" role="region" aria-label="Résultats par modèle"><table class="cmp"><thead><tr><th>Modèle</th><th class="num">' +
       AF.esc(proj.ref && proj.ref !== periode ? AF.periodeLibelle(proj.ref) : "Référence") + '</th><th class="num">' + AF.esc(AF.periodeLibelle(periode)) + '</th><th class="num">Écart</th></tr></thead><tbody>' + lignes + "</tbody></table></div></details>";
   }
 
@@ -63,12 +63,17 @@
     const i = ev.indicateurs[cle], x = EXPLIC[cle], st = i.statut || "none";
     const dec = i.unite === "j/an" ? 1 : 0;
     const val = i.stats ? AF.valeurTexte(cle, i.stats.moy) : "non calculé";
+    const gdd = periode.ind.gdd_saison_cj;
+    const cumul = cle === "maturite" && gdd
+      ? "<p><strong>Degrés-jours de croissance (GDD)</strong> · " + AF.fmt(gdd.moy, 1) +
+        " °C·jour par saison" + (gdd.n > 1 ? " (" + AF.fmt(gdd.min, 1) + " à " +
+        AF.fmt(gdd.max, 1) + " selon les modèles)" : "") + ".</p>" : "";
     const fourch = i.stats && i.stats.n > 1 ? " (entre " + AF.fmt(i.stats.min, dec) + " et " + AF.fmt(i.stats.max, dec) + " selon les modèles)" : "";
     return '<article class="evo-card ind-detail st-' + st + '" id="' + cle + '"><h3>' + i.titre + ' <small class="muted">· ' + i.sous + "</small></h3>" +
       "<p><strong>Ce que ça mesure :</strong> " + x.mesure + "</p>" +
       "<p><strong>Comment lire :</strong> " + x.lire + "</p>" +
       "<p><strong>Pour " + AF.esc(cm.nom) + " · " + AF.esc(k.court.toLowerCase()) + " · " + AF.esc(AF.periodeLibelle(periode)) + " :</strong> " +
-      (i.statut ? '<span class="badge">' + AF.LIBELLE_STATUT[i.statut] + "</span> " : "") + AF.esc(val) + AF.esc(fourch) + "</p>" +
+      (i.statut ? '<span class="badge">' + AF.LIBELLE_STATUT[i.statut] + "</span> " : "") + AF.esc(val) + AF.esc(fourch) + "</p>" + cumul +
       (i.stats ? "<p>" + AF.esc(AF.phraseTendance(proj, cle, ev)) + "</p>" : "") +
       "<p><strong>Seuils du projet :</strong> " + x.seuils + (seuilCulture[cle] ? " " + AF.esc(seuilCulture[cle]) : "") + "</p>" +
       '<p class="muted">' + x.regle + "</p>" + modelesTable(cle) + "</article>";
@@ -84,5 +89,5 @@
     '<div class="cols">' + Object.keys(AF.INDICATEURS).map(bloc).join("") + "</div>" +
     '<p class="data-note">Confiance : ' + conf.niveau.toLowerCase() + " (" + conf.nModeles + " modèle(s), " + conf.nAnnees + " année(s) par période). Projections, pas prévisions.</p>" +
     '<div class="evo-next"><a class="btn btn-primary" href="' + AF.lien("explorer.html", choix) + '#resultats">Retour au résultat</a><a class="btn btn-outline" href="' + AF.lien("evolution.html", choix) + '">Voir l’évolution</a><a href="methode.html"><u>Comment c’est calculé ?</u></a></div></div>';
-  if (location.hash) { const t = document.querySelector(location.hash); if (t) t.scrollIntoView(); }
+  if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
 })();

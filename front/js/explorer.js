@@ -35,7 +35,7 @@
   async function maj(memeProjection) {
     const mon = ++jeton;
     AF.memoriserChoix(choix);
-    if (!memeProjection) chargement();
+    if (!memeProjection) { courant = null; segH.replaceChildren(); chargement(); }
     let proj;
     try { proj = memeProjection && courant ? courant : await AF.projection(choix.commune, choix.culture); }
     catch (e) {
@@ -109,10 +109,13 @@
     const unite = i.unite === "j/an" ? '<small> jours/an</small>' : '<small> ' + i.unite + "</small>";
     const dec = i.unite === "j/an" ? 1 : 0;
     const valeur = i.stats ? AF.fmt(i.stats.moy, dec) : "—";
+    const plage = i.stats && i.stats.n > 1
+      ? '<div class="plage">Selon les modèles<br><strong>' + AF.fmt(i.stats.min, 1) + " à " +
+        AF.fmt(i.stats.max, 1) + " " + i.unite + "</strong></div>" : "";
     const delta = i.tendance ? "Écart vs " + AF.esc(AF.periodeLibelle(proj.ref)) + " : " + AF.fourchetteTexte(cle, i.tendance) : "";
     const badge = i.statut ? '<span class="badge">' + AF.LIBELLE_STATUT[i.statut] + "</span>" : '<span class="badge">Non calculé</span>';
     return '<article class="ind-card st-' + st + '"><header><div><h3>' + i.titre + "</h3><small>" + i.sous + "</small></div>" + badge + "</header>" +
-      '<div class="ind-value">' + valeur + unite + "</div>" +
+      '<div class="ind-value">' + valeur + unite + "</div>" + plage +
       (delta ? '<div class="ind-delta">' + delta + "</div>" : "") +
       '<p class="ind-text">' + AF.esc(AF.phraseTendance(proj, cle, ev)) + "</p>" + barres(i, ev) +
       '<a class="more" href="' + AF.lien("indicateurs.html", choix) + "#" + cle + '">Comprendre cet indicateur →</a></article>';
@@ -138,6 +141,8 @@
       (aInd ? '<div class="ind-grid">' + Object.keys(AF.INDICATEURS).map(c => carte(proj, ev, c)).join("") + "</div>" : "") +
       '<div class="meta-row"><div class="panel"><small>Confiance de la projection</small><div class="conf"><div class="conf-bars" aria-hidden="true">' + barresConf + "</div><strong>" + conf.niveau + "</strong></div>" +
       "<p>Calculée sur " + conf.nModeles + " " + (conf.nModeles > 1 ? "modèles climatiques" : "modèle climatique") + " (" + AF.esc(modeles) + ") et " + conf.nAnnees + " " + (conf.nAnnees > 1 ? "années" : "année") + " par période." +
+      (conf.desaccord ? " Les modèles donnent des statuts différents. La confiance est plafonnée à « Modérée »." : "") +
+      " Cet indice ne mesure pas une probabilité." +
       (conf.barres <= 2 ? " Lisez les valeurs comme des ordres de grandeur." : "") + "</p></div>" +
       '<div class="panel dark"><small>Contexte territorial</small><strong>' + AF.esc(cm.nom) + (cm.note ? " — " + AF.esc(cm.note) : "") + "</strong><p>" + AF.esc(lieu) + "</p></div></div>" +
       '<div class="warning"><span aria-hidden="true">⚠️</span><div><strong>À lire avant d’interpréter.</strong> Cette projection exprime une tendance, pas une prévision météo ni un conseil agronomique. ' +

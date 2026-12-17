@@ -1,0 +1,433 @@
+[33mcommit 944d3624b9730f76ab2fc9aeff537f576b1c55d8[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mBranch_dev_J4[m[33m)[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Thu Dec 17 15:05:01 2026 +0100
+
+    fix(api): renforcer la validation et la gestion des erreurs Flask
+
+[33mcommit 87955cafad5a5a91b1224ff70b8fc850d5b927d0[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mmain[m[33m)[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Tue Dec 15 12:12:09 2026 +0100
+
+    Modification des fichiers liée au RGPD
+
+[33mcommit 97073a73c85d635e8404e26e729be63994e5a833[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Tue Dec 15 11:45:43 2026 +0100
+
+    Rangement entier du fichier Journal-IA.md
+
+[33mcommit 952e1165323c1c7f928440270d4c3d70b1093e37[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Tue Dec 15 11:33:20 2026 +0100
+
+    Rangement des fichiers dans le dossier /docs
+
+[33mcommit 5a70e027efcd623f44d8cb99e6a02771ca1eb1da[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Tue Dec 15 11:28:32 2026 +0100
+
+    Ajout de mes usages de l'ia dans le Journal_IA.md
+
+[33mcommit fa45d858db28451f6bf2dde3547e186adf3b8d6b[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Mon Dec 14 22:18:23 2026 +0100
+
+    docs(data): mise à jour du cahier de suivi du J4 - semaines 49 à 51
+
+[33mcommit 7d09b9f52de694839537ecd90892218775cdbb99[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Mon Dec 14 22:13:06 2026 +0100
+
+    docs(data): finalisation et réorganisation de la fiche DATA du jalon 4
+
+[33mcommit d7411d6d4372e8b3adc177e3afd6d6ea33552acf[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Mon Dec 14 21:51:18 2026 +0100
+
+    Ajout de la Nouvelle version du fichier Conception_RGPD(data).pdf_v1
+
+[33mcommit ab44b6ade175b01dcefdb55c846e5083dccee575[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Mon Dec 14 19:46:03 2026 +0100
+
+    Ajout du fichier test_stress_thermique.py
+
+[33mcommit 15c284a652ae34bf6cf562a4a08a10ffbefa08f7[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Mon Dec 14 14:51:45 2026 +0100
+
+    Vérification du bilan hydrique et de la méthode de Hargreaves, ajout de 7 tests unitaires et de la décision n°6
+
+[33mcommit b227232291cd027ca98c9553e985b8a2ff9b6158[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Sun Dec 13 17:57:27 2026 +0100
+
+    Ajout de la preuve faite générer par test_decalage_zones.py
+
+[33mcommit bee74f68eb6b1c84cfb804b54460fa218bf02c0e[m
+Merge: 2e910ce d71ae4d
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Sun Dec 13 17:56:10 2026 +0100
+
+    Merge branch 'main' of https://github.com/Ylan-L/SAE-3.01-2026-2027
+
+[33mcommit 2e910ce8eea2a0693dd0bf1ba673ba92e6f57714[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Sun Dec 13 17:55:55 2026 +0100
+
+    J4.3 DATA : analyse du décalage des zones de culture à l'horizon 2050, ajout de 32 tests unitaires et formalisation de la décision n°5
+
+[33mcommit d71ae4d5a7c7f1af3c1be96fcb665837f756de4c[m
+Merge: 576f703 641a5bd
+Author: Thenu196 <thenujan.nanthakumar@etu.u-pec.fr>
+Date:   Sun Dec 13 17:51:02 2026 +0100
+
+    Merge pull request #48 from Ylan-L/reorganisation-2
+    
+    Rangement par fonction : front en html/css/js, routes Flask explicites, .gitignore, chemins RGPD
+
+[33mcommit 641a5bdeafe93cd44969d7fa35fa8343efeffb37[m[33m ([m[1;31morigin/reorganisation-2[m[33m)[m
+Author: Thenujan NANTHAKUMAR <thenujan.nanthakumar@etu.u-pec.fr>
+Date:   Sun Dec 13 17:37:43 2026 +0100
+
+    Front rangé par type de fichier (html/, css/, js/, img/) ; routes Flask explicites à la place de la route fourre-tout
+
+[33mcommit e9ee73a3f767772bd7c4df004003872910c0bdf6[m
+Author: Thenujan NANTHAKUMAR <thenujan.nanthakumar@etu.u-pec.fr>
+Date:   Sun Dec 13 17:30:25 2026 +0100
+
+    RGPD : import et usage de purge_rgpd adaptés à la structure par fonction (python -m scripts.purge_rgpd)
+
+[33mcommit 9c172a668c4e65364c4a54137f2105be55d96601[m
+Merge: eb27775 576f703
+Author: Thenujan NANTHAKUMAR <thenujan.nanthakumar@etu.u-pec.fr>
+Date:   Sun Dec 13 17:06:22 2026 +0100
+
+    Merge remote-tracking branch 'origin/main' into reorganisation-2
+
+[33mcommit eb27775a506810500f99737ddfe7997029035174[m
+Author: Thenujan NANTHAKUMAR <thenujan.nanthakumar@etu.u-pec.fr>
+Date:   Sun Dec 13 16:41:45 2026 +0100
+
+    gitignore : retirer les règles périmées, ne plus ignorer tout le dossier preuves
+
+[33mcommit 576f70393d60610f17df15135130b1dcc623e283[m
+Merge: d39911c dc7338a
+Author: Thenu196 <thenujan.nanthakumar@etu.u-pec.fr>
+Date:   Sun Dec 13 15:55:31 2026 +0100
+
+    Merge pull request #47 from reorganisation-2
+    
+    Réorganisation par fonction (lot 2) : front/, agrifutur/api, docs/maquettes
+
+[33mcommit dc7338a7e0c0d766b8684c6d4a97ded807a0ce8c[m
+Author: Thenujan NANTHAKUMAR <thenujan.nanthakumar@etu.u-pec.fr>
+Date:   Sun Dec 13 15:52:46 2026 +0100
+
+    Générateur de séries : écriture dans data/ sans effet de bord à l'import ; docstrings corrigées
+
+[33mcommit d39911cdde0b72479b5ebb50f1547d46dbcf84a2[m
+Merge: 30d7dc3 9726cba
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Sun Dec 13 12:31:31 2026 +0100
+
+    Merge pull request #46 from Ylan-L/reorganisation-2
+    
+    Reorganisation 2
+
+[33mcommit 30d7dc398f52c8e43e1232c82cd2b6fc836de537[m[33m ([m[1;32mreorganisation-2[m[33m, [m[1;32mpull[m[33m)[m
+Merge: fd41716 b1e4299
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Fri Dec 11 16:16:14 2026 +0100
+
+    Merge pull request #45 from Ylan-L/branch_adam
+    
+    Fichiers liéer au RGPD pour les DATA avec un fichier tests sur le RGPD pour voir si c'est respecter
+
+[33mcommit b1e429952acc4e0ef6f611bd732d080bd800b3f7[m[33m ([m[1;31morigin/branch_adam[m[33m, [m[1;32mbranch_adam[m[33m)[m
+Merge: d603fcc fd41716
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Fri Dec 11 16:15:01 2026 +0100
+
+    Résolution des conflits et déplacement des scripts RGPD
+
+[33mcommit d603fcc4973addfe8551b3c351c0b9a3a5636dc2[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Fri Dec 11 16:09:16 2026 +0100
+
+    Fichiers liéer au RGPD pour les DATA avec un fichier tests sur le RGPD pour voir si c'est respecter
+
+[33mcommit 9726cba6f76c59a07685296ce800ffa53c4c6d0a[m
+Author: Thenujan NANTHAKUMAR <thenujan.nanthakumar@etu.u-pec.fr>
+Date:   Fri Dec 11 14:49:28 2026 +0100
+
+    Retirer series_test.csv généré à la racine par erreur
+
+[33mcommit d11ca6d1c2117d6fd5a570f0f2252013fb645006[m
+Author: Thenujan NANTHAKUMAR <thenujan.nanthakumar@etu.u-pec.fr>
+Date:   Fri Dec 11 14:47:32 2026 +0100
+
+    Maquette dans front/, api_indicateurs dans agrifutur/api/, zip hors du dossier servi, chemins de la doc corrigés
+
+[33mcommit fd41716ba6da7b8af2db5895224395c0a75f2773[m[33m ([m[1;31morigin/reorganisation[m[33m)[m
+Author: Thenujan NANTHAKUMAR <thenujan.nanthakumar@etu.u-pec.fr>
+Date:   Thu Dec 10 21:53:24 2026 +0100
+
+    Mettre a jour wsgi.py, .gitignore et README pour l'arborescence fonctionnelle
+
+[33mcommit 2abcd2c5a6d67dda4b9620a0581586230daa0d91[m
+Author: Thenujan NANTHAKUMAR <thenujan.nanthakumar@etu.u-pec.fr>
+Date:   Thu Dec 10 21:45:45 2026 +0100
+
+    Aligner chemins cache/.env, chemin series_test.csv et nom de logger dans les tests
+
+[33mcommit 609c67374c312b9d874ea21f9c91b226a45d738d[m
+Author: Thenujan NANTHAKUMAR <thenujan.nanthakumar@etu.u-pec.fr>
+Date:   Thu Dec 10 16:29:32 2026 +0100
+
+    Imports absolus du package agrifutur, ajout des __init__.py, suppression des sys.path
+
+[33mcommit 7767f208c7d0f2d84348a2469a0b21a43fbc07ed[m
+Author: Thenujan NANTHAKUMAR <thenujan.nanthakumar@etu.u-pec.fr>
+Date:   Thu Dec 10 16:20:09 2026 +0100
+
+    Réorganisation par fonction : déplacements uniquement (git mv)
+
+[33mcommit fa65a729bdcfc779f280c83f6dfdfd8989997872[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Wed Dec 9 21:52:07 2026 +0100
+
+    Ajout du fichier plausabilite_modele ainsi que du fichier controle_qualite_faits.py
+
+[33mcommit 104b61e10b6d1ae6def42ccd3b73de16216cced2[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Wed Dec 9 21:29:06 2026 +0100
+
+    Ajout de la désicion n°3 des DATA Pour le verdict global sur les 4 indicateurs
+
+[33mcommit 8dd6a4d59d0d8ef4913311e763a2725291176c98[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Wed Dec 9 17:31:43 2026 +0100
+
+    Modification du fichier décision_data.md avec la décision n°2 avec l'ajout de la fonction test_jour_incoherent dans test_indicateurs.py
+
+[33mcommit 43d2f74d8f4e0bd6c60aed5dd779f7c974cf065e[m
+Merge: d20008e 9c80d04
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Wed Dec 9 00:41:22 2026 +0100
+
+    Merge branch 'main' of https://github.com/Ylan-L/SAE-3.01-2026-2027
+
+[33mcommit d20008e541d629a84ac2a0455df9c7ee1429100d[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Wed Dec 9 00:41:13 2026 +0100
+
+    Amélioration de la fonction confiance dans app.js pour bien distinguer les données des deux modèles climatiques
+
+[33mcommit 9c80d04b7350d92ab780ca5169d99d9da1317b26[m
+Author: Thenu196 <thenujan.nanthakumar@etu.u-pec.fr>
+Date:   Tue Dec 8 21:56:23 2026 +0100
+
+    Remove DRIAS source from README
+    
+    Mise à jour des informations et source du readme.md
+
+[33mcommit ac502bfbb2faede119d1729a22397217a56ac81e[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Tue Dec 8 18:06:30 2026 +0100
+
+    Correction demander lors du retour sprint 1 de app.py (les routes)
+
+[33mcommit 96fe31c541317985995038550723e9fad1d4b33d[m
+Merge: d1470d4 4e1fc6d
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Tue Dec 8 17:54:20 2026 +0100
+
+    Merge branch 'main' of https://github.com/Ylan-L/SAE-3.01-2026-2027
+
+[33mcommit d1470d4f520e7cdbe4b85985ac3cfa5b699e45c1[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Tue Dec 8 17:54:07 2026 +0100
+
+    Partie Data : GDD et maturité appliquer dans notre application web fonctionnelle
+
+[33mcommit 4e1fc6df9fcc349921e8bde5efcbf704c3383ead[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Thu Dec 3 23:04:14 2026 +0100
+
+    Update deployed application URL in README
+
+[33mcommit 4979b9d20c90c005094b862f22d2cbc016d4e953[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Thu Dec 3 17:45:14 2026 +0100
+
+    Revise README for clarity and project updates
+    
+    Update README with current project status and features.
+
+[33mcommit 11b2466f9470d229eeb3dd3a9a1e1325222c70e7[m[33m ([m[1;33mtag: [m[1;33mjalon-3[m[33m)[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Thu Dec 3 17:08:04 2026 +0100
+
+    Correction du fichier Fiche_DATA, Cahier_suivi.md et Trame_revu_sprint.md
+
+[33mcommit 10a7cb8304383f67d798074c8af6469bf9f5111c[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Thu Dec 3 12:33:44 2026 +0100
+
+    Correction de la route dans APP.py
+
+[33mcommit 6d6880af1ff5518a889bd7f711b3ca455f65f822[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Thu Dec 3 12:26:10 2026 +0100
+
+    Changement dans l'arboresance du projeté
+
+[33mcommit 6768348cf2dd00e85da6d5ce1bb3dd3950876195[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Thu Dec 3 11:41:03 2026 +0100
+
+    Ajout du fichier verifier_grilles.py  pour la vérification des précalcul du jour de gel
+
+[33mcommit 0c8cdfbf7d96574e8af41a5a5c63b0b44a7be3aa[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Thu Dec 3 10:53:05 2026 +0100
+
+    Amélioration de la navigation de l'utilisateur dans notre appli
+
+[33mcommit 3533dd32473f3698ba5dd6cccecd063750df812c[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Thu Dec 3 01:10:50 2026 +0100
+
+    Refonte de l'interface et affichage dynamique des indicateurs depuis la base
+
+[33mcommit c96b8b9a36ae590f1d3ed0bf9a7c853bfc3d183e[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Thu Dec 3 01:05:09 2026 +0100
+
+    suupréssion du fichier .env_exemple
+
+[33mcommit b70ea7b20da6ae9d2175bb931fae4dfbc172a9fe[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Tue Dec 1 19:08:13 2026 +0100
+
+    Ajout des fichier Url.txt et remplissage du TRAME-REVUE-SPRINT.md
+
+[33mcommit daf36e4f865e4abc7cfe3b647398dd631c119a5e[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Tue Dec 1 18:30:34 2026 +0100
+
+    Modification de tout les fichier html
+
+[33mcommit d60b578e35dd52d28f3abf481e3b48dee5772d2f[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Tue Dec 1 18:01:46 2026 +0100
+
+    Amélioration des fichiers htmml
+
+[33mcommit f0f95c36b9864dce5b3c3e804918f31473139ab8[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Tue Dec 1 17:53:26 2026 +0100
+
+    Affichage direct des donnees BDD sur index
+
+[33mcommit c560fc869d81695600808cbe66cf99a1078a099e[m
+Merge: cee1fe3 d77b387
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Tue Dec 1 17:47:10 2026 +0100
+
+    Merge branch 'main' of https://github.com/Ylan-L/SAE-3.01-2026-2027
+
+[33mcommit cee1fe3cec0ba0114aa3a827465b2d6663b6bbdf[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Tue Dec 1 17:46:33 2026 +0100
+
+    encore et encore amélioration du app.py (avec un app.js)
+
+[33mcommit d77b3871c9dec3f16ee893e62c75b72825cd4023[m
+Merge: 3cf5b9a 94bfa1d
+Author: Thenu196 <thenujan.nanthakumar@etu.u-pec.fr>
+Date:   Tue Dec 1 17:34:24 2026 +0100
+
+    Merge pull request #44 from Ylan-L/ajout-flask-agrifutur
+    
+    Ajout de l'application Flask AgriFutur
+
+[33mcommit 3cf5b9a9d00e6d9da4a02b128f3a5f078a9d73df[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Tue Dec 1 17:33:12 2026 +0100
+
+    Encore des modif dans app.py
+
+[33mcommit 3e933765dae0c6bd615c3659143aed9adc031843[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Tue Dec 1 17:26:41 2026 +0100
+
+    Modification de la route / dans app.py
+
+[33mcommit 969f997e06cceb716fa429d32d654c38a2bfe6ad[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Tue Dec 1 17:23:42 2026 +0100
+
+    Ajout de meilleur liaison entre les routes dans app.py et d'un fichier Js
+
+[33mcommit 94bfa1df566ac98eaaac2a0cf6a07a093a417f3d[m[33m ([m[1;31morigin/ajout-flask-agrifutur[m[33m)[m
+Author: Thenujan Nanthakumar <thenujan.nanthakumar@etu.u-pec.fr>
+Date:   Tue Dec 1 17:22:53 2026 +0100
+
+    Ajout de l'application Flask AgriFutur
+
+[33mcommit 6449dd5972ae7f0fa6d4d8a65c32dcf8768e7101[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Tue Dec 1 16:57:08 2026 +0100
+
+    Amélioration du app.py
+
+[33mcommit 4d8711cbfe398b1b0fa1de979ab6b79aa7523650[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Tue Dec 1 16:51:11 2026 +0100
+
+    Ajout de la route d'acceuil
+
+[33mcommit 25ffc1245cabcc573609cfe5e356acef8b2c9094[m
+Merge: eabb1c3 5336945
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Tue Dec 1 16:41:24 2026 +0100
+
+    Merge branch 'main' of https://github.com/Ylan-L/SAE-3.01-2026-2027
+
+[33mcommit eabb1c337328ce50b0652316d9f5df365c266814[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Tue Dec 1 16:41:14 2026 +0100
+
+    Ajout du plan de continuité et supprésion du fichier index.html
+
+[33mcommit 53369458ecefe2ca8241e2cdb146883ea8da6506[m
+Author: Adrien Garrigon-Viramoutou <utytyu2.0@gmail.com>
+Date:   Tue Dec 1 16:40:34 2026 +0100
+
+    Correction .htaccess
+
+[33mcommit 45ee573fe89e7628e43c2aa36e76faccd8ac4a3b[m
+Author: Adrien Garrigon-Viramoutou <utytyu2.0@gmail.com>
+Date:   Tue Dec 1 15:34:23 2026 +0100
+
+    ajout d'un .htaccess
+
+[33mcommit b61de81ff38093a763405a8229a550bbc270d035[m
+Author: Adrien Garrigon-Viramoutou <utytyu2.0@gmail.com>
+Date:   Tue Dec 1 14:22:41 2026 +0100
+
+    Avancement déploiement
+
+[33mcommit a6e9128448c39fae53d083a115d761b1fb01f8e6[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Tue Dec 1 12:07:37 2026 +0100
+
+    Ajout du fichier Precalcul_grille.py pour le précalcul de l'indicateur jour de gel
+
+[33mcommit ba47697dad4017b06991832cee9fdc77c8abda99[m[33m ([m[1;31morigin/fix-rangement-dev[m[33m)[m
+Author: Adam Murdakhaiev <adam.murdakhaiev@etu.u-pec.fr>
+Date:   Sun Nov 29 17:25:49 2026 +0100
+
+    Range series_contrat.py et les tests dans Dossier Partie DEV

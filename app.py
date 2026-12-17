@@ -1,8 +1,10 @@
 import os
+import re
 from pathlib import Path
 
 import pymysql
 import pymysql.cursors
+from werkzeug.exceptions import HTTPException
 from dotenv import load_dotenv
 from flask import Flask, jsonify, request, send_from_directory
 
@@ -26,6 +28,7 @@ def connexion():
         user=os.environ["DB_USER"],
         password=os.environ["DB_PASSWORD"],
         charset="utf8mb4",
+        connect_timeout=3, read_timeout=5, write_timeout=5,
     )
 
 
@@ -54,15 +57,45 @@ def fichiers_img(filename):
     return send_from_directory(MAQUETTE_DIR / "img", filename)
 
 
+@app.after_request
+def securiser(reponse):
+    reponse.headers["X-Content-Type-Options"] = "nosniff"
+    reponse.headers["Referrer-Policy"] = "same-origin"
+    reponse.headers["Content-Security-Policy"] = "frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+    if reponse.status_code >= 400:
+        reponse.headers["Cache-Control"] = "no-store"
+    return reponse
+
+
+@app.errorhandler(HTTPException)
+def erreur_http(exc):
+    if not request.path.startswith("/api/"):
+        return exc
+    reponse = exc.get_response()
+    reponse.data = app.json.dumps({"erreur": "Route inconnue" if exc.code == 404 else exc.name})
+    reponse.content_type = "application/json"
+    return reponse
+
+
+@app.errorhandler(pymysql.err.OperationalError)
+@app.errorhandler(pymysql.err.InterfaceError)
+def indisponible(exc):
+    app.logger.warning("Base indisponible sur %s (%s)", request.path, type(exc).__name__)
+    return jsonify(erreur="Service momentanément indisponible. Réessayez dans un instant."), 503
+
+
+@app.errorhandler(500)
+def erreur_interne(exc):
+    if request.path.startswith("/api/") or request.path == "/sante":
+        return jsonify(erreur="Erreur interne du service."), 500
+    return exc
+
+
 @app.route("/sante")
 def sante():
-    try:
-        with connexion() as c, c.cursor() as cur:
-            cur.execute("SELECT COUNT(*) FROM dim_commune")
-            return jsonify(statut="ok", communes=cur.fetchone()[0])
-    except Exception:
-        app.logger.exception("Erreur sur /sante")
-        return jsonify(statut="erreur base"), 500
+    with connexion() as c, c.cursor() as cur:
+        cur.execute("SELECT COUNT(*) FROM dim_commune")
+        return jsonify(statut="ok", communes=cur.fetchone()[0])
 
 
 @app.route("/api/communes")
@@ -79,19 +112,36 @@ def api_cultures():
         return jsonify([{"id_culture": r[0], "nom": r[1]} for r in cur.fetchall()])
 
 
+def identifiant_culture():
+    valeurs = request.args.getlist("culture")
+    if len(valeurs) != 1 or not re.fullmatch(r"[1-9][0-9]{0,9}", valeurs[0]):
+        return None
+    numero = int(valeurs[0])
+    return numero if numero <= 2147483647 else None
+
+
 @app.route("/api/gel")
 @app.route("/api/indicateurs")
 def api_indicateurs():
-    code = request.args.get("commune", "").strip()
-    if len(code) != 5 or not code.isalnum():
-        return jsonify(erreur="commune invalide"), 400
-    try:
-        id_culture = int(request.args.get("culture", ""))
-    except ValueError:
-        return jsonify(erreur="culture invalide"), 400
+    codes = request.args.getlist("commune")
+    if len(codes) != 1 or not re.fullmatch(r"(?:[0-9]{5}|2[AB][0-9]{3})", codes[0]):
+        return jsonify(erreur="Code INSEE invalide."), 400
+    return lire_indicateurs(codes[0])
+
+
+@app.route("/api/carte")
+def api_carte():
+    """Un seul aller-retour SQL pour toutes les communes de la culture."""
+    return lire_indicateurs()
+
+
+def lire_indicateurs(code=None):
+    culture = identifiant_culture()
+    if culture is None:
+        return jsonify(erreur="Identifiant de culture invalide."), 400
 
     sql = """
-        SELECT c.nom_commune, k.nom AS culture, t.libelle AS horizon,
+        SELECT c.code_insee, c.nom_commune, k.nom AS culture, t.libelle AS horizon,
                t.annee_debut, m.code_api AS modele,
                f.jours_gel, f.gdd_saison_cj, f.maturite_atteinte_pct,
                f.jours_stress_thermique, f.jours_t_optimale,
@@ -102,17 +152,17 @@ def api_indicateurs():
         JOIN dim_culture k ON k.id_culture = f.id_culture
         JOIN dim_temps   t ON t.id_temps   = f.id_temps
         JOIN dim_modele  m ON m.id_modele  = f.id_modele
-        WHERE c.code_insee = %s AND f.id_culture = %s AND f.id_session = 'global'
+        WHERE f.id_culture = %s AND BINARY f.id_session = 'global'
               AND t.est_horizon = TRUE
-        ORDER BY t.annee_debut, m.code_api
     """
-    try:
-        with connexion() as c, c.cursor(pymysql.cursors.DictCursor) as cur:
-            cur.execute(sql, (code, id_culture))
-            lignes = cur.fetchall()
-    except Exception:
-        app.logger.exception("Erreur sur /api/indicateurs")
-        return jsonify(erreur="service indisponible"), 500
+    parametres = [culture]
+    if code is not None:
+        sql += " AND c.code_insee = %s"
+        parametres.append(code)
+    sql += " ORDER BY c.code_insee, t.annee_debut, m.code_api"
+    with connexion() as c, c.cursor(pymysql.cursors.DictCursor) as cur:
+        cur.execute(sql, tuple(parametres))
+        lignes = cur.fetchall()
 
     if not lignes:
         return jsonify(erreur="pas de données pour cette combinaison"), 404
@@ -124,4 +174,4 @@ def api_indicateurs():
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000)
+    app.run(port=5000)

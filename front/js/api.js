@@ -75,7 +75,7 @@
   }
   function fmtS(v, d = 1) {
     if (v === null || v === undefined || isNaN(v)) return "—";
-    const r = Math.round(v * Math.pow(10, d)) / Math.pow(10, d);
+    const r = Math.sign(v) * Math.round(Math.abs(v) * 10 ** d) / 10 ** d;
     return (r > 0 ? "+" : r < 0 ? "−" : "") + fmt(Math.abs(r), d);
   }
   const periodeLibelle = p => p ? p.libelle.replace("-", "–") : "";
@@ -97,25 +97,36 @@
   /* Accès API                                                          */
   /* ------------------------------------------------------------------ */
   async function getJSON(url) {
-    let r;
-    try { r = await fetch(url, { headers: { Accept: "application/json" } }); }
-    catch (e) { const err = new Error("Le service est injoignable pour l’instant."); err.reseau = true; throw err; }
-    const ct = r.headers.get("content-type") || "";
-    const estJSON = ct.indexOf("json") !== -1;
-    const data = estJSON ? await r.json().catch(() => null) : null;
-    if (!r.ok) {
-      const err = new Error((data && data.erreur) || "Le service a répondu par une erreur (" + r.status + ").");
-      err.status = r.status; err.html = !estJSON;
-      throw err;
+    const controle = new AbortController();
+    const minuterie = setTimeout(() => controle.abort(), 10000);
+    try {
+      const r = await fetch(url, { signal: controle.signal, headers: { Accept: "application/json" } });
+      const json = (r.headers.get("content-type") || "").includes("json");
+      const data = json ? await r.json() : null;
+      if (!r.ok) {
+        const err = new Error(data?.erreur || "Service indisponible (" + r.status + ").");
+        err.status = r.status;
+        err.html = !json;
+        throw err;
+      }
+      if (!data || typeof data !== "object") throw new Error("Réponse inattendue du service.");
+      return data;
+    } catch (e) {
+      if (controle.signal.aborted) throw new Error("Le délai de 10 secondes est dépassé. Réessayez.");
+      if (e instanceof SyntaxError) throw new Error("Réponse illisible du service.");
+      if (e instanceof TypeError) throw new Error("Le service est injoignable pour l’instant.");
+      throw e;
+    } finally {
+      clearTimeout(minuterie);
     }
-    if (!estJSON) { const err = new Error("Réponse inattendue du service."); err.html = true; throw err; }
-    return data;
   }
 
   let _listes = null;
   async function listes() {
     if (_listes) return _listes;
     const [communes, cultures] = await Promise.all([getJSON("/api/communes"), getJSON("/api/cultures")]);
+    if (!Array.isArray(communes) || !communes.length || !Array.isArray(cultures) || !cultures.length)
+      throw new Error("Les listes des communes et des cultures sont indisponibles.");
     _listes = {
       communes: communes.map(c => ({ code: code5(c.code_insee), nom: c.nom }))
                         .sort((a, b) => a.nom.localeCompare(b.nom, "fr")),
@@ -134,6 +145,10 @@
   }
 
   function normaliserLigne(l) {
+    if (!l || typeof l.horizon !== "string" || typeof l.modele !== "string" ||
+        !TOUS_CHAMPS.some(champ => Object.hasOwn(l, champ))) {
+      throw new Error("Indicateurs incomplets. Réessayez plus tard.");
+    }
     const [d, f] = bornes(l.horizon);
     const debut = num(l.annee_debut) ?? d, fin = num(l.annee_fin) ?? f;
     const o = {
@@ -149,7 +164,8 @@
   function stats(valeurs) {
     const v = Object.values(valeurs).filter(x => x !== null);
     if (!v.length) return null;
-    return { moy: v.reduce((a, b) => a + b, 0) / v.length, min: Math.min(...v), max: Math.max(...v), n: v.length, valeurs };
+    // Les faits MariaDB ont une décimale. Addition en dixièmes avant la moyenne.
+    return { moy: v.reduce((a, b) => a + Math.round(b * 10), 0) / (10 * v.length), min: Math.min(...v), max: Math.max(...v), n: v.length, valeurs };
   }
 
   function construire(commune, culture, lignesBrutes, source) {
@@ -193,14 +209,15 @@
       if (!_prive.sansIndicateurs) {
         try {
           const d = await ouVide("/api/indicateurs?commune=" + encodeURIComponent(code) + "&culture=" + encodeURIComponent(id));
-          const lignes = Array.isArray(d) ? d : (d.lignes || []);
+          const lignes = Array.isArray(d) ? d : d.lignes;
+          if (!Array.isArray(lignes)) throw new Error("Indicateurs illisibles.");
           const commune = Array.isArray(d) ? {} : (d.commune || {});
           const culture = Array.isArray(d) ? {} : (d.culture || {});
           return finaliser(code, id, commune, culture, lignes, "indicateurs", d);
         } catch (e) {
-          // route absente (404 HTML, 405) : on se rabat sur /api/gel ; une erreur 500 est tentée en repli sans être mémorisée
-          if (!(e.html || e.status === 405 || e.status === 500)) throw e;
-          if (e.status !== 500) _prive.sansIndicateurs = true;
+          // route absente (404 HTML, 405) : on se rabat sur /api/gel
+          if (!(e.status === 404 && e.html) && e.status !== 405) throw e;
+          _prive.sansIndicateurs = true;
         }
       }
       const lignes = await ouVide("/api/gel?commune=" + encodeURIComponent(code) + "&culture=" + encodeURIComponent(id));
@@ -232,6 +249,34 @@
       seuilGel: num(cultureApi.seuil_gel_c), seuilChaleur: num(cultureApi.seuil_stress_thermique_c),
       besoinEau: num(cultureApi.besoin_eau_mm), gddMaturite: num(cultureApi.gdd_maturite_cj) };
     return construire(commune, culture, lignes, source);
+  }
+
+  // Cache limité à la page. Une panne ne bloque pas la tentative suivante.
+  const cartes = new Map();
+  function projectionsCarte(id) {
+    if (!cartes.has(id)) {
+      const lecture = chargerCarte(id);
+      cartes.set(id, lecture);
+      lecture.catch(() => cartes.delete(id));
+    }
+    return cartes.get(id);
+  }
+
+  async function chargerCarte(id) {
+    const l = await listes();
+    let lignes;
+    try {
+      lignes = await getJSON("/api/carte?culture=" + encodeURIComponent(id));
+    } catch (e) {
+      if (e.status !== 404 || e.html) throw e;
+      lignes = [];
+    }
+    if (!Array.isArray(lignes)) throw new Error("Données de carte illisibles.");
+    return Promise.all(l.communes.map(async commune => ({
+      commune,
+      proj: await finaliser(commune.code, id, {}, {},
+        lignes.filter(x => x.code_insee === commune.code), "indicateurs")
+    })));
   }
 
   async function culturesAvecDonnees(codeCommune) {
@@ -302,7 +347,7 @@
       return new Set(statuts).size > 1;
     });
     const barres = Math.max(1, Math.min(desaccord ? 3 : 5, pts));
-    return { barres, niveau: barres >= 4 ? "Bonne" : barres === 3 ? "Modérée" : "Faible", nModeles: nm, nAnnees: na };
+    return { barres, desaccord, niveau: barres >= 4 ? "Bonne" : barres === 3 ? "Modérée" : "Faible", nModeles: nm, nAnnees: na };
   }
 
   /* ------------------------------------------------------------------ */
@@ -313,7 +358,7 @@
     switch (cle) {
       case "gel":      return fmt(v) + " " + pluriel(v, "jour", "jours") + " de gel par an";
       case "chaleur":  return fmt(v) + " " + pluriel(v, "jour", "jours") + " de stress thermique par an";
-      case "eau":      return "un bilan hydrique de " + fmtS(v, 0) + " mm sur la saison";
+      case "eau":      return "un bilan hydrique de " + fmt(v, 0) + " mm sur la saison";
       case "maturite": return "seulement " + fmt(v, 0) + " % du cycle de maturité atteint";
     }
     return "";
@@ -385,13 +430,24 @@
   /* ------------------------------------------------------------------ */
   const stockage = {
     lire(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
-    ecrire(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } },
+    ecrire(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; }
+      catch { return false; } },
   };
+
+  const memoireActive = () => stockage.lire("af_memoire") === true;
+  function reglerMemoire(active) {
+    if (active) return stockage.ecrire("af_memoire", true);
+    try {
+      localStorage.removeItem("af_memoire");
+      localStorage.removeItem("af_choix");
+      return true;
+    } catch { return false; }
+  }
 
   async function choixInitial() {
     const l = await listes();
     const q = new URLSearchParams(location.search);
-    const m = stockage.lire("af_choix") || {};
+    const m = (memoireActive() && stockage.lire("af_choix")) || {};
     let commune = code5(q.get("commune") || m.commune || "51454");
     if (!l.communes.some(c => c.code === commune)) commune = (l.communes.find(c => c.code === "51454") || l.communes[0]).code;
     let culture = Number(q.get("culture") || m.culture || 0);
@@ -403,7 +459,7 @@
     return { commune, culture, h };
   }
   function memoriserChoix(c) {
-    stockage.ecrire("af_choix", c);
+    if (memoireActive() && !stockage.ecrire("af_choix", c)) signalerStockage();
     const q = new URLSearchParams(location.search);
     q.set("commune", c.commune); q.set("culture", c.culture);
     if (c.h) q.set("h", c.h); else q.delete("h");
@@ -415,18 +471,23 @@
     return page + "?" + q.toString() + (extra || "");
   };
 
+  function signalerStockage() {
+    const message = document.getElementById("stockage-erreur");
+    if (message) message.textContent = "Enregistrement impossible. Vérifiez le stockage du navigateur.";
+  }
+
   const favoris = {
-    liste() { const l = stockage.lire("af_favoris"); return Array.isArray(l) ? l : []; },
+    liste() { const l = stockage.lire("af_favoris"); return Array.isArray(l) ? l.filter(x => x && typeof x === "object" && x.commune && x.culture) : []; },
     cle: f => f.commune + ":" + f.culture,
     contient(c) { return this.liste().some(f => this.cle(f) === this.cle(c)); },
     basculer(c) {
       const l = this.liste(), k = this.cle(c), i = l.findIndex(f => this.cle(f) === k);
       if (i >= 0) l.splice(i, 1); else l.push({ commune: c.commune, culture: c.culture, h: c.h || null, nom: c.nom || "", cult: c.cult || "" });
-      stockage.ecrire("af_favoris", l);
+      if (!stockage.ecrire("af_favoris", l)) { signalerStockage(); return null; }
       document.dispatchEvent(new CustomEvent("af:favoris"));
       return i < 0;
     },
-    retirer(c) { stockage.ecrire("af_favoris", this.liste().filter(f => this.cle(f) !== this.cle(c))); document.dispatchEvent(new CustomEvent("af:favoris")); },
+    retirer(c) { if (this.contient(c)) this.basculer(c); },
   };
 
   /* ------------------------------------------------------------------ */
@@ -490,9 +551,9 @@
   global.AF = {
     INDICATEURS, LIBELLE_VERDICT, LIBELLE_STATUT, META_COMMUNES,
     esc, cap, fmt, fmtS, periodeLibelle, liste, code5, num,
-    listes, projection, culturesAvecDonnees, evaluer, confiance, statutIndicateur,
+    listes, projection, projectionsCarte, culturesAvecDonnees, evaluer, confiance, statutIndicateur,
     phraseVerdict, phraseTendance, valeurTexte, fourchetteTexte,
-    choixInitial, memoriserChoix, lien, favoris, graphique, infosCulture,
+    choixInitial, memoriserChoix, memoireActive, reglerMemoire, lien, favoris, graphique, infosCulture,
     iconeVerdict(v) {
       return v === "viable" ? '<svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>'
         : v === "risque" ? '<svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5"/><path d="M12 17h.01"/></svg>'

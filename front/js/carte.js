@@ -18,10 +18,26 @@
   async function charger() {
     const mon = ++jeton;
     $("#intro").textContent = "Chargement des projections pour " + (L.cultures.find(k => k.id === culture) || {}).nom + "…";
-    const res = await Promise.allSettled(L.communes.map(c => AF.projection(c.code, culture)));
-    if (mon !== jeton) return;
-    projs = res.map((r, i) => ({ commune: L.communes[i], proj: r.status === "fulfilled" ? r.value : null }));
-    if (projs.every(p => !p.proj)) { $("#intro").textContent = "Le service est momentanément indisponible. Réessayez dans un instant."; marq.replaceChildren(); liste.replaceChildren(); return; }
+    projs = [];
+    marq.replaceChildren();
+    liste.replaceChildren();
+    segH.replaceChildren();
+    $("#selection").replaceChildren();
+    $("#map-horizon").textContent = "—";
+    try {
+      const donnees = await AF.projectionsCarte(culture);
+      if (mon !== jeton) return;
+      projs = donnees;
+    } catch (e) {
+      if (mon !== jeton) return;
+      const bouton = document.createElement("button");
+      bouton.type = "button";
+      bouton.textContent = "Réessayer";
+      bouton.className = "btn btn-outline";
+      bouton.addEventListener("click", charger);
+      $("#intro").replaceChildren(e.message + " ", bouton);
+      return;
+    }
     // périodes proposées : celles qui existent dans la base, la référence incluse
     const tous = new Map();
     projs.forEach(p => p.proj && p.proj.periodes.forEach(x => { if (!tous.has(x.debut)) tous.set(x.debut, x); }));
@@ -67,7 +83,12 @@
       g.setAttribute("aria-label", r.commune.nom + " : " + AF.LIBELLE_VERDICT[r.verdict]);
       g.innerHTML = '<circle class="halo" cx="' + m.x + '" cy="' + m.y + '" r="' + (r.commune.code === selection ? 13 : 10) + '"/><circle class="dot" cx="' + m.x + '" cy="' + m.y + '" r="' + (r.commune.code === selection ? 7 : 5) + '"/>' +
         '<text x="' + (m.x + m.dx) + '" y="' + (m.y + m.dy) + '" text-anchor="' + m.a + '">' + AF.esc(r.commune.nom) + "</text>";
-      const choisir = () => { selection = r.commune.code; dessiner(); };
+      g.setAttribute("aria-pressed", String(r.commune.code === selection));
+      const choisir = () => {
+        selection = r.commune.code;
+        dessiner();
+        marq.querySelector(".selected")?.focus({ preventScroll: true });
+      };
       g.addEventListener("click", choisir);
       g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choisir(); } });
       marq.appendChild(g);
@@ -76,14 +97,24 @@
     liste.innerHTML = res.slice().sort((a, b) => a.commune.nom.localeCompare(b.commune.nom, "fr")).map(r =>
       '<tr><td><button class="link" style="background:none;border:0;padding:0;font-weight:700;cursor:pointer" data-c="' + r.commune.code + '">' + AF.esc(r.commune.nom) + "</button></td>" +
       '<td><span class="badge v-' + r.verdict + '">' + AF.LIBELLE_VERDICT[r.verdict] + '</span></td><td><a href="' + AF.lien("explorer.html", { commune: r.commune.code, culture, h: debut }) + '#resultats"><u>Voir</u></a></td></tr>').join("");
-    liste.querySelectorAll("button[data-c]").forEach(b => b.addEventListener("click", () => { selection = b.dataset.c; dessiner(); }));
+    liste.querySelectorAll("button[data-c]").forEach(b => b.addEventListener("click", () => { selection = b.dataset.c; dessiner(); liste.querySelector(`[data-c="${selection}"]`)?.focus({ preventScroll: true }); }));
 
     const cur = res.find(r => r.commune.code === selection) || res[0];
     const box = $("#selection");
     if (!cur) return;
     box.className = "map-selection v-" + cur.verdict;
+    const ref = cur.proj.ref;
+    const avant = ref && cur.ev && ref !== cur.ev.periode ? AF.evaluer(cur.proj, ref).verdict : null;
+    const ordre = ["non_viable", "risque", "viable"];
+    let evolution = "";
+    if (ordre.includes(avant) && ordre.includes(cur.verdict)) {
+      const ecart = ordre.indexOf(cur.verdict) - ordre.indexOf(avant);
+      const sens = ecart > 0 ? "Amélioration" : ecart < 0 ? "Dégradation" : "Situation stable";
+      evolution = "<p><b>" + sens + "</b> depuis " + AF.esc(AF.periodeLibelle(ref)) +
+        " (" + AF.LIBELLE_VERDICT[avant] + " → " + AF.LIBELLE_VERDICT[cur.verdict] + ").</p>";
+    }
     const fraseCarte = cur.ev ? AF.phraseVerdict(cur.proj, cur.ev) : "Aucun indicateur n’est calculé pour cette combinaison.";
-    box.innerHTML = "<small>" + AF.esc(cur.commune.nom) + " · " + AF.esc(lib) + "</small><strong>" + AF.LIBELLE_VERDICT[cur.verdict] + "</strong><p>" + AF.esc(fraseCarte) + "</p>" +
+    box.innerHTML = "<small>" + AF.esc(cur.commune.nom) + " · " + AF.esc(lib) + "</small><strong>" + AF.LIBELLE_VERDICT[cur.verdict] + "</strong><p>" + AF.esc(fraseCarte) + "</p>" + evolution +
       '<a class="map-result-button" href="' + AF.lien("explorer.html", { commune: cur.commune.code, culture, h: debut }) + '#resultats">Voir la projection →</a>';
   }
 

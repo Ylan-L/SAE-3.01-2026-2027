@@ -19,7 +19,8 @@
       </div>
       <div class="evo-next" style="margin-top:16px"><button class="btn btn-primary" type="button" id="f-ajout" disabled>★ Ajouter aux favoris</button><span class="muted" id="f-msg" aria-live="polite"></span></div></article>
     <article class="evo-card"><h3>Vos données</h3>
-      <p>Pour l’instant, vos favoris sont conservés uniquement dans ce navigateur, sur cet appareil. Aucune donnée personnelle n’est envoyée à nos serveurs. Les comptes (connexion sur plusieurs appareils) arriveront dans une prochaine version.</p>
+      <p>Vos favoris restent dans ce navigateur. L’export contient vos favoris au format JSON. L’effacement retire aussi le dernier choix et désactive la mémorisation. Il ne supprime ni les fichiers téléchargés ni l’historique du navigateur.</p>
+      <p id="stockage-erreur" role="alert"></p>
       <div class="evo-next"><button class="btn btn-outline" type="button" id="export">Exporter mes favoris</button><button class="danger-btn" type="button" id="effacer">Effacer mes données locales</button><a href="rgpd.html"><u>Voir mes droits</u></a></div>
       <p class="muted" id="msg" aria-live="polite"></p></article>
   </section>
@@ -30,10 +31,13 @@
 <script>
   (function () {
     const liste = document.getElementById("liste-fav");
+    let version = 0;
     async function dessiner() {
+      const demande = ++version;
       const f = AF.favoris.liste();
       if (!f.length) { liste.innerHTML = '<p class="muted">Aucun favori pour l’instant. Depuis un résultat, utilisez « Ajouter aux favoris ».</p><p style="margin-top:14px"><a class="btn btn-primary" href="explorer.html">Choisir une commune et une culture</a></p>'; return; }
       let L = null; try { L = await AF.listes(); } catch (e) { /* noms de secours */ }
+      if (demande !== version) return;
       liste.innerHTML = f.map((x, i) => {
         const c = L && L.communes.find(c => c.code === x.commune), k = L && L.cultures.find(k => k.id === Number(x.culture));
         const nom = (c ? c.nom : x.nom || x.commune) + " · " + (k ? k.court : x.cult || "culture " + x.culture);
@@ -43,11 +47,18 @@
     }
     document.getElementById("export").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(AF.favoris.liste(), null, 2)], { type: "application/json" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "agrifutur-favoris.json"; a.click();
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "agrifutur-favoris.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     });
     document.getElementById("effacer").addEventListener("click", () => {
       if (!confirm("Effacer vos favoris et vos choix mémorisés sur cet appareil ?")) return;
-      try { localStorage.removeItem("af_favoris"); localStorage.removeItem("af_choix"); } catch (e) { /* ignore */ }
+      try {
+        localStorage.removeItem("af_favoris");
+        if (!AF.reglerMemoire(false)) throw new Error();
+      } catch {
+        document.getElementById("msg").textContent = "Effacement incomplet. Vérifiez les données du site dans votre navigateur.";
+        dessiner();
+        return;
+      }
       document.dispatchEvent(new CustomEvent("af:favoris"));
       document.getElementById("msg").textContent = "Données locales effacées."; dessiner();
     });
@@ -62,10 +73,13 @@
           const c = L.communes.find(x => x.code === sc.value), k = L.cultures.find(x => x.id === Number(sk.value));
           const fav = { commune: c.code, culture: k.id, h: null, nom: c.nom, cult: k.court };
           if (AF.favoris.contient(fav)) { msg.textContent = c.nom + " · " + k.court + " est déjà dans vos favoris."; return; }
-          AF.favoris.basculer(fav); msg.textContent = "Ajouté : " + c.nom + " · " + k.court + "."; dessiner();
+          if (AF.favoris.basculer(fav) === null) return;
+          msg.textContent = "Ajouté : " + c.nom + " · " + k.court + "."; dessiner();
         });
       } catch (e) { document.getElementById("f-msg").textContent = "Les listes sont indisponibles pour l’instant."; }
     })();
+    window.addEventListener("storage", dessiner);
+    window.addEventListener("pageshow", e => { if (e.persisted) dessiner(); });
     dessiner();
   })();
 </script>

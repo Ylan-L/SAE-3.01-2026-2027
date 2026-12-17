@@ -9,7 +9,16 @@
 <body data-page="connexion" data-crumb="Connexion">
 <div id="site-header"></div>
 <main>
-<section class="evolution"><p class="kicker">Connexion</p><h2>Retrouvez vos favoris.</h2><p class="note" id="soon" aria-live="polite">Les comptes ne sont pas encore ouverts. En attendant, vos favoris sont conservés sur cet appareil : <a href="compte.html"><u>voir mes favoris</u></a>.</p><form class="form-card" onsubmit="return false"><div class="field"><label for="email">Adresse e-mail</label><div class="select-wrap"><input id="email" type="email" value="" placeholder="vous@exemple.fr"></div></div><div class="field"><label for="mdp">Mot de passe</label><div class="select-wrap"><input id="mdp" type="password" value="" placeholder=""></div></div><button class="primary-button" type="button" onclick="document.getElementById('soon').scrollIntoView({block:'center'})">Se connecter</button><a href="#">Mot de passe oublié ?</a><p>Pas encore de compte ? <a href="inscription.html">Créer un compte</a>. Le compte est facultatif : l’outil reste utilisable sans.</p></form></section>
+  <section class="evolution">
+    <p class="kicker">AgriFutur</p>
+    <h2>Accès sans compte</h2>
+    <article class="evo-card">
+      <h3>Vos favoris sur cet appareil</h3>
+      <p>Consultez les projections librement. Aucun identifiant ni mot de passe n’est nécessaire. Les favoris restent dans ce navigateur.</p>
+      <div class="evo-next"><a class="btn btn-primary" href="compte.html">Mes favoris</a>
+      <a class="btn btn-outline" href="explorer.html">Choisir une culture</a></div>
+    </article>
+  </section>
 </main>
 <div id="site-footer"></div>
 <script src="js/layout.js"></script>

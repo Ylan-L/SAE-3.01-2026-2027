@@ -403,10 +403,25 @@ Les corrections et les tests ci-dessous ont été intégrés à la branche main 
   par défaut, l’export JSON et l’effacement de `af_choix`, `af_memoire` et `af_favoris`.
   Cet essai concerne le stockage local. La purge des sessions MariaDB est indépendante.
 
+**Correction et vérifications sur AlwaysData**
+- Nous avons intégré les deux scripts corrigés dans le commit `615dd53`, puis vérifié
+  le parcours sur [AgriFutur](https://sae301-grp5.alwaysdata.net/) après déploiement.
+  Dans un profil vierge, aucun choix n’est enregistré par défaut. En cochant la case
+  pour Toulouse, le code INSEE `31555` apparaît dans le stockage local. Il disparaît
+  quand on décoche la case.
+- Nous avons ajouté le maïs à Toulouse aux favoris et retrouvé la culture dans le
+  fichier JSON exporté. Annuler l’effacement conserve les données. Après confirmation
+  et rechargement, les trois clés d’AgriFutur ont disparu. La clé témoin ajoutée pour
+  le test est restée en place.
+- Sur le commit `a1b2d3d`, les **117 tests et 15 sous-tests** ont de nouveau réussi.
+  Les résultats et les captures figurent dans la [fiche DEV du J4](../PDF_du_projet/Fiche_DEV_J4.pdf)
+  ajoutée au commit `4670e5d` (pages 5 et 6).
+
 **Points à suivre avant le rendu**
-- Intégrer et déployer les deux scripts corrigés, puis refaire le parcours dans une
-  fenêtre privée sur AlwaysData. Reporter le résultat dans la fiche DEV.
-- Confirmer le périmètre sans compte avec l’encadrement, vérifier les mentions légales,
+- Confirmer avec l’encadrement le périmètre sans compte. Vérifier les mentions légales,
   les droits SQL et les conditions de conservation des journaux de l’hébergeur.
-- Compléter le journal IA, consigner les retours de la revue du sprint 2 puis poser
-  le tag `jalon-4` sur la version validée par l’équipe.
+- Après la réunion, compléter la [revue du sprint 2](REVUE-SPRINT-2.md) avec la date,
+  les participants, leurs retours et la répartition des tâches reprises par l’équipe.
+- Finaliser le journal IA commun et déposer les journaux individuels.
+- Vérifier l’absence de secrets dans l’archive de rendu, y compris les archives
+  imbriquées, puis poser le tag `jalon-4` sur la version validée par l’équipe.

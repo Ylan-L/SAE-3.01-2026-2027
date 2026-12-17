@@ -23,6 +23,17 @@
   $("#culture-aide").textContent = listes.cultures.length + " cultures référencées.";
 
   choix = await AF.choixInitial();
+  const memoire = $("#memoire");
+  memoire.checked = AF.memoireActive();
+  window.addEventListener("pageshow", () => { memoire.checked = AF.memoireActive(); majFav(); });
+  window.addEventListener("storage", () => { memoire.checked = AF.memoireActive(); majFav(); });
+  memoire.addEventListener("change", () => {
+    const ok = AF.reglerMemoire(memoire.checked);
+    memoire.checked = AF.memoireActive();
+    if (ok && memoire.checked) AF.memoriserChoix(choix);
+    $("#memoire-info").textContent = !ok ? "Stockage indisponible." :
+      memoire.checked ? "Mémorisation activée." : "Choix effacé et mémorisation désactivée.";
+  });
   selC.value = choix.commune; selK.value = choix.culture;
 
   selC.addEventListener("change", () => { choix.commune = selC.value; maj(); });

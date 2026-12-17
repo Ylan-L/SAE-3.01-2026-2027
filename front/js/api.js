@@ -71,7 +71,7 @@
 
   function fmt(v, d = 1) {
     if (v === null || v === undefined || isNaN(v)) return "—";
-    return Number(v).toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/ /g, " ").replace("-", "−");
+    return Number(v).toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/ /g, " ").replace("-", "−");
   }
   function fmtS(v, d = 1) {
     if (v === null || v === undefined || isNaN(v)) return "—";
@@ -430,13 +430,24 @@
   /* ------------------------------------------------------------------ */
   const stockage = {
     lire(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
-    ecrire(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } },
+    ecrire(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; }
+      catch { return false; } },
   };
+
+  const memoireActive = () => stockage.lire("af_memoire") === true;
+  function reglerMemoire(active) {
+    if (active) return stockage.ecrire("af_memoire", true);
+    try {
+      localStorage.removeItem("af_memoire");
+      localStorage.removeItem("af_choix");
+      return true;
+    } catch { return false; }
+  }
 
   async function choixInitial() {
     const l = await listes();
     const q = new URLSearchParams(location.search);
-    const m = stockage.lire("af_choix") || {};
+    const m = (memoireActive() && stockage.lire("af_choix")) || {};
     let commune = code5(q.get("commune") || m.commune || "51454");
     if (!l.communes.some(c => c.code === commune)) commune = (l.communes.find(c => c.code === "51454") || l.communes[0]).code;
     let culture = Number(q.get("culture") || m.culture || 0);
@@ -448,7 +459,7 @@
     return { commune, culture, h };
   }
   function memoriserChoix(c) {
-    stockage.ecrire("af_choix", c);
+    if (memoireActive() && !stockage.ecrire("af_choix", c)) signalerStockage();
     const q = new URLSearchParams(location.search);
     q.set("commune", c.commune); q.set("culture", c.culture);
     if (c.h) q.set("h", c.h); else q.delete("h");
@@ -460,18 +471,23 @@
     return page + "?" + q.toString() + (extra || "");
   };
 
+  function signalerStockage() {
+    const message = document.getElementById("stockage-erreur");
+    if (message) message.textContent = "Enregistrement impossible. Vérifiez le stockage du navigateur.";
+  }
+
   const favoris = {
-    liste() { const l = stockage.lire("af_favoris"); return Array.isArray(l) ? l : []; },
+    liste() { const l = stockage.lire("af_favoris"); return Array.isArray(l) ? l.filter(x => x && typeof x === "object" && x.commune && x.culture) : []; },
     cle: f => f.commune + ":" + f.culture,
     contient(c) { return this.liste().some(f => this.cle(f) === this.cle(c)); },
     basculer(c) {
       const l = this.liste(), k = this.cle(c), i = l.findIndex(f => this.cle(f) === k);
       if (i >= 0) l.splice(i, 1); else l.push({ commune: c.commune, culture: c.culture, h: c.h || null, nom: c.nom || "", cult: c.cult || "" });
-      stockage.ecrire("af_favoris", l);
+      if (!stockage.ecrire("af_favoris", l)) { signalerStockage(); return null; }
       document.dispatchEvent(new CustomEvent("af:favoris"));
       return i < 0;
     },
-    retirer(c) { stockage.ecrire("af_favoris", this.liste().filter(f => this.cle(f) !== this.cle(c))); document.dispatchEvent(new CustomEvent("af:favoris")); },
+    retirer(c) { if (this.contient(c)) this.basculer(c); },
   };
 
   /* ------------------------------------------------------------------ */
@@ -537,7 +553,7 @@
     esc, cap, fmt, fmtS, periodeLibelle, liste, code5, num,
     listes, projection, projectionsCarte, culturesAvecDonnees, evaluer, confiance, statutIndicateur,
     phraseVerdict, phraseTendance, valeurTexte, fourchetteTexte,
-    choixInitial, memoriserChoix, lien, favoris, graphique, infosCulture,
+    choixInitial, memoriserChoix, memoireActive, reglerMemoire, lien, favoris, graphique, infosCulture,
     iconeVerdict(v) {
       return v === "viable" ? '<svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>'
         : v === "risque" ? '<svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5"/><path d="M12 17h.01"/></svg>'

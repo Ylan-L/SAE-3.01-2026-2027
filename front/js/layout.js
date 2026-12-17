@@ -15,14 +15,13 @@
 
   const HEADER = `
   <header class="site-header">
-    <input type="checkbox" id="menu-toggle" class="menu-toggle" aria-label="Ouvrir le menu">
     <a class="brand" href="index.html" aria-label="AgriFutur, accueil"><span class="brand-mark">${LOGO}</span><span>AgriFutur</span></a>
-    <nav class="nav" aria-label="Navigation principale">${nav}</nav>
+    <button type="button" class="menu-button" aria-expanded="false" aria-controls="navigation" aria-label="Menu"><svg aria-hidden="true" fill="none" height="20" width="20" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+    <nav id="navigation" class="nav" aria-label="Navigation principale">${nav}</nav>
     <div class="header-actions">
       <a class="fav-link" href="compte.html#favoris" aria-label="Mes favoris">★ <span>Favoris</span> <b id="fav-count">0</b></a>
-      <a class="login-link" href="connexion.html">Connexion</a>
       <span class="projection-badge"><span></span> Projections 2050</span>
-      <label class="menu-button" for="menu-toggle" aria-label="Menu"><svg aria-hidden="true" fill="none" height="20" width="20" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></label>
+
     </div>
   </header>`;
 
@@ -53,10 +52,20 @@
   if (h) h.outerHTML = HEADER + crumb;
   if (f) f.outerHTML = FOOTER;
 
-  // Menu mobile : se referme après un clic sur un lien
-  document.querySelectorAll(".nav a").forEach(a => a.addEventListener("click", () => {
-    const t = document.getElementById("menu-toggle"); if (t) t.checked = false;
-  }));
+  const menu = document.querySelector(".menu-button");
+  if (menu) {
+    const ouvrir = actif => menu.setAttribute("aria-expanded", String(actif));
+    menu.addEventListener("click", () => ouvrir(menu.getAttribute("aria-expanded") !== "true"));
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
+        ouvrir(false);
+        menu.focus();
+      }
+    });
+    document.querySelector(".site-header").addEventListener("focusout", e => {
+      if (!e.currentTarget.contains(e.relatedTarget)) ouvrir(false);
+    });
+  }
 
   // Compteur de favoris
   function maj() {
@@ -67,4 +76,5 @@
   maj();
   document.addEventListener("af:favoris", maj);
   window.addEventListener("storage", maj);
+  window.addEventListener("pageshow", maj);
 })();

@@ -41,6 +41,7 @@
     const proj = projs[cote], sh = document.getElementById(cote + "-h");
     if (!proj || !proj.periodes.length) { sh.innerHTML = "<option>Aucune période</option>"; return null; }
     const p = periodeDe(proj, etat[cote].h) || proj.defaut;
+    if (!p) { sh.innerHTML = "<option>Projection absente</option>"; return null; }
     etat[cote].h = p.debut;
     sh.innerHTML = proj.periodes.map(x => '<option value="' + x.debut + '">' + AF.esc(AF.periodeLibelle(x)) + (x === proj.ref ? " (référence)" : "") + "</option>").join("");
     sh.value = p.debut;
@@ -84,7 +85,7 @@
   function rendre(ea, eb) {
     const A = projs.a, B = projs.b;
     const lignes = Object.keys(AF.INDICATEURS).map(c => {
-      const ia = ea.indicateurs[c], ib = eb.indicators ? null : eb.indicateurs[c];
+      const ia = ea.indicateurs[c], ib = eb.indicateurs[c];
       const ecart = ia.stats && ib.stats ? AF.fmtS(ib.stats.moy - ia.stats.moy, ia.unite === "j/an" ? 1 : 0) + " " + (ia.unite === "j/an" ? "j/an" : ia.unite) : "—";
       return "<tr><th scope='row'>" + ia.titre + "<br><small class='muted'>" + ia.sous + "</small></th><td>" + cellule(ia) + "</td><td>" + cellule(ib) + '</td><td class="num"><b>' + ecart + "</b></td></tr>";
     }).join("");
@@ -99,7 +100,7 @@
       AF.cap(B.culture.article) + " à " + B.commune.nom + " (" + AF.periodeLibelle(eb.periode) + ") : " + AF.LIBELLE_VERDICT[eb.verdict].toLowerCase() + "." +
       (diffs.length ? " De A à B : " + AF.liste(diffs) + "." : "");
     const meme = etat.a.commune === etat.b.commune && etat.a.culture === etat.b.culture && ea.periode.debut === eb.periode.debut;
-    return '<article class="card fade"><h3>Résultat de la comparaison</h3><div class="table-scroll"><table class="cmp"><thead><tr><th></th><th>A · ' + nom(A, ea) + "</th><th>B · " + nom(B, eb) +
+    return '<article class="card fade"><h3>Résultat de la comparaison</h3><div class="table-scroll" tabindex="0" role="region" aria-label="Comparaison des projections"><table class="cmp"><thead><tr><th></th><th>A · ' + nom(A, ea) + "</th><th>B · " + nom(B, eb) +
       '</th><th class="num">Écart B − A</th></tr></thead><tbody><tr><th scope="row">Verdict</th><td><span class="badge v-' + ea.verdict + '">' + AF.LIBELLE_VERDICT[ea.verdict] + '</span></td><td><span class="badge v-' + eb.verdict + '">' + AF.LIBELLE_VERDICT[eb.verdict] + '</span></td><td class="num">—</td></tr>' +
       lignes + "</tbody></table></div><p class=\"explain\">" + AF.esc(resume) + (meme ? " <span class='muted'>Les deux projections sont identiques : changez un critère pour voir une différence.</span>" : "") + "</p></article>";
   }

@@ -11,6 +11,10 @@
     return;
   }
   const cles = Object.keys(AF.INDICATEURS).filter(c => P.some(p => p.ind[AF.INDICATEURS[c].champ]));
+  if (!cles.length) {
+    zone.textContent = "Aucun indicateur exploitable pour cette sélection.";
+    return;
+  }
   let cle = (new URLSearchParams(location.search).get("i")) || cles[0];
   if (!cles.includes(cle)) cle = cles[0];
   const periode = proj.horizons.find(p => p.debut === choix.h) || proj.defaut;
@@ -48,7 +52,10 @@
       unite: d.unite, decimales: d.unite === "j/an" ? 1 : 0, surligner: periode ? periode.debut : null,
       ariaLabel: d.titre + " à " + cm.nom + " pour " + k.nom + ", par période",
     }) + legende(cle) + '<p class="explain"><strong>Ce que montre ce graphique :</strong> ' + AF.esc(phrase(cle)) + "</p>";
-    document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.c === cle));
+    document.querySelectorAll(".tabs button").forEach(b => {
+      b.setAttribute("aria-selected", b.dataset.c === cle);
+      b.tabIndex = b.dataset.c === cle ? 0 : -1;
+    });
   }
 
   zone.innerHTML = '<div class="fade stack">' +
@@ -62,5 +69,14 @@
     '<p class="data-note">Données lissées sur une zone d’environ 10 km. Projections, pas prévisions.</p>' +
     '<div class="evo-next"><a class="btn btn-primary" href="' + AF.lien("explorer.html", choix) + '#resultats">Retour au résultat</a><a class="btn btn-outline" href="' + AF.lien("comparer.html", choix) + '">Comparer</a><a href="methode.html"><u>Méthodologie et sources</u></a></div></div>';
   document.querySelector(".tabs").addEventListener("click", e => { const b = e.target.closest("button[data-c]"); if (b) { cle = b.dataset.c; dessiner(); } });
+  document.querySelector(".tabs").addEventListener("keydown", e => {
+    const n = cles.length, i = cles.indexOf(cle);
+    const positions = { ArrowRight: (i+1)%n, ArrowLeft: (i+n-1)%n, Home: 0, End: n-1 };
+    if (!Object.hasOwn(positions, e.key)) return;
+    e.preventDefault();
+    cle = cles[positions[e.key]];
+    dessiner();
+    document.querySelector('.tabs [aria-selected="true"]').focus();
+  });
   dessiner();
 })();

@@ -147,7 +147,8 @@ main { min-height: 60vh; }
 .banner strong { display: block; font-family: "DM Serif Display", Georgia, serif; font-size: 34px; font-weight: 400; line-height: 1.1; color: var(--c); }
 .banner p { grid-column: 1 / -1; font-size: 17px; }
 .banner .vdot { width: 60px; height: 60px; }
-.ind-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-top: 18px; }
+.ind-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+@media (max-width: 1240px) { .ind-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .ind-card { display: flex; flex-direction: column; gap: 12px; padding: 22px; color: var(--ink); background: #fff; border-radius: 16px; border-top: 6px solid var(--c); }
 .ind-card header { display: flex; justify-content: space-between; align-items: start; gap: 10px; }
 .ind-card h3 { font-size: 24px; }

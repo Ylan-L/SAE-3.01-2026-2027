@@ -334,3 +334,79 @@ SAÉ 3.01 « Climat & Cultures »
 - Préparer la revue du sprint 2 avec un exemple de désaccord entre modèles et préciser les
   limites de l’analyse. Les seuils de viabilité restent des choix d’équipe et les
   16 communes étudiées ne permettent pas de tracer des frontières agricoles précises.
+
+## Semaine 51 — Bilan du sprint 2 du pôle DEV
+
+*Point du 17 décembre 2026. Les rubriques suivent les objectifs des semaines 49 à 51.
+Les corrections et les tests ci-dessous ont été intégrés à la branche main le 17 décembre,
+à l’exception du correctif JavaScript sur la mémorisation encore en attente.*
+
+### J4.1 — Fiabilité de l’application (objectif S49)
+
+**Fait**
+- Nous avons renforcé la validation des paramètres dans `app.py`. Le code INSEE reste
+  une chaîne pour conserver les zéros initiaux, comme pour Briançon (05023).
+  Un identifiant de culture nul ou négatif est rejeté avant toute connexion à MariaDB.
+- Les erreurs des routes API sont renvoyées en JSON. Le navigateur distingue une saisie
+  invalide (400), une combinaison absente (404) et une panne de connexion (503).
+  Un bouton permet de réessayer après une interruption.
+- Nous avons ajouté 21 tests Flask dans `tests/test_api_flask.py`. Ils simulent la
+  connexion à la base et vérifient notamment les erreurs, la reprise et la lecture des valeurs.
+
+**Bloquant et décision**
+- La carte demandait les projections séparément pour les 16 communes. La nouvelle route
+  `/api/carte` récupère les faits en un seul appel par culture, hors chargement des listes.
+  Lors du changement de période, le navigateur réutilise la réponse sur la même page.
+  Si l’appel échoue, il est retiré du cache pour permettre une nouvelle tentative.
+
+### J4.2 — Affichage et incertitude (objectif S50)
+
+**Fait**
+- La page Choisir présente la moyenne et les bornes des modèles pour le gel, le stress
+  thermique, le bilan hydrique et la maturité. Le détail de la maturité indique les GDD.
+- Pour le maïs à Toulouse en 2021–2050, MRI donne 12,4 jours de stress par an et CMCC
+  16,9. La moyenne affichée est de 14,7 jours. Seul CMCC dépasse le seuil de 15 jours.
+  La confiance est donc plafonnée à « Modérée ». Cet indice ne donne pas une probabilité.
+- La carte compare le verdict de chaque commune entre les deux périodes. Pour le blé
+  tendre, Bordeaux passe de « Viable » à « À risque », Clermont-Ferrand suit le chemin
+  inverse et Brest reste viable. Les 320 verdicts contrôlés dans le navigateur concordent
+  avec le [CSV du pôle DATA](../../preuves/decalage_zones.csv).
+
+**Bloquant et décision**
+- À certaines largeurs, la quatrième carte se retrouvait seule sur une ligne. La grille
+  affiche désormais une, deux ou quatre colonnes selon la largeur disponible. Les essais
+  au clavier ont porté sur le menu mobile, les onglets du graphique et les communes de la carte.
+
+### J4.3 — Mise en ligne et confidentialité (objectif S51)
+
+**Fait**
+- Une erreur 404 empêchait le chargement de la carte en ligne. Après rétablissement du
+  service, la [requête pour la vigne](https://sae301-grp5.alwaysdata.net/api/carte?culture=9)
+  a renvoyé 64 lignes distinctes, soit 16 communes × 2 horizons × 2 modèles.
+- Les pages de confidentialité et de favoris décrivent l’utilisation sans compte.
+  Les formulaires inactifs ont été retirés. Une option permet de demander la
+  mémorisation du dernier choix.
+- Le README, la conception DEV et le contrat d’interface ont été actualisés.
+  Sur la version `0aa29c2`, la commande
+  `python -m pytest -q tests/ scripts/test_purge_rgpd.py` a donné **117 tests et
+  15 sous-tests réussis**, dont les 21 tests Flask.
+
+**Bloquants rencontrés**
+- L’équipe est passée de six membres au démarrage à deux ou trois membres actifs selon
+  les périodes. La charge de développement, de vérification et de rédaction s’est
+  concentrée sur les membres disponibles.
+- Dans un navigateur vierge, le site enregistrait encore `af_choix` sans activation
+  de la case. Les pages HTML avaient été mises à jour, mais les deux scripts associés
+  manquaient dans le commit RGPD. Le contrôle Python ne couvre pas ce comportement.
+- En chargeant les versions corrigées de `front/js/api.js` et `front/js/explorer.js`
+  uniquement dans le navigateur de test, nous avons vérifié l’absence d’enregistrement
+  par défaut, l’export JSON et l’effacement de `af_choix`, `af_memoire` et `af_favoris`.
+  Cet essai concerne le stockage local. La purge des sessions MariaDB est indépendante.
+
+**Points à suivre avant le rendu**
+- Intégrer et déployer les deux scripts corrigés, puis refaire le parcours dans une
+  fenêtre privée sur AlwaysData. Reporter le résultat dans la fiche DEV.
+- Confirmer le périmètre sans compte avec l’encadrement, vérifier les mentions légales,
+  les droits SQL et les conditions de conservation des journaux de l’hébergeur.
+- Compléter le journal IA, consigner les retours de la revue du sprint 2 puis poser
+  le tag `jalon-4` sur la version validée par l’équipe.

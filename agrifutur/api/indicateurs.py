@@ -1,6 +1,4 @@
 """
-À AJOUTER dans l'application Flask (à côté des routes /api/communes, /api/cultures et /api/gel).
-
 Nouvelle route : GET /api/indicateurs?commune=<code_insee>&culture=<id_culture>
 
 Elle renvoie TOUS les indicateurs de fact_indicateur (gel, chaleur, eau, maturité) pour la

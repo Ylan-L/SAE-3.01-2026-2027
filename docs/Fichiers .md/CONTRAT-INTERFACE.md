@@ -2,6 +2,8 @@
  
 **Version :** 1.1 — **Date :** 23/11/2026 — **Statut :** v1.0 validée par les pôles DEV et DATA ; correction v1.1 proposée par DEV, validé par DATA
  
+**Précision J4** · La lecture publique décrite ci-dessous correspond à la version du sprint 2. Le format des séries climatiques reste inchangé.
+
 **Historique :**
 - v1.0 (20/11/2026) : première version versionnée. Format vérifié sur l'échantillon réel (5 116 lignes). Toute modification du format passe à 1.1 (compatible) ou 2.0 (qui casse la compatibilité), avec une ligne ici.
 - v1.1 (23/11/2026) : correction compatible, le format de la série ne change pas. L'ordre réel des arguments de `recuperer_serie` est `date_debut, date_fin, modele` (il était écrit `modele, date_debut, date_fin`), et la période demandée est précisée (du 1er juillet de `annee_debut-1` au 31 décembre de `annee_fin`).
@@ -52,7 +54,7 @@ cursor.execute(sql, params)
 - `annee_debut` / `annee_fin` : les bornes de la période de `dim_temps`. DEV passe la série entière, DATA filtre les années.
 **Lire les faits (pour l'affichage) :**
 ```sql
-SELECT c.nom_commune, k.nom AS culture, t.libelle AS horizon, m.code_api AS modele,
+SELECT c.code_insee, c.nom_commune, k.nom AS culture, t.libelle AS horizon, m.code_api AS modele,
        f.gdd_saison_cj, f.maturite_atteinte_pct, f.jours_gel, f.jours_stress_thermique,
        f.jours_t_optimale, f.pluie_saison_mm, f.bilan_hydrique_mm, f.nb_annees_calculees
 FROM fact_indicateur f
@@ -60,10 +62,11 @@ JOIN dim_commune c ON c.id_commune = f.id_commune
 JOIN dim_culture k ON k.id_culture = f.id_culture
 JOIN dim_temps   t ON t.id_temps   = f.id_temps
 JOIN dim_modele  m ON m.id_modele  = f.id_modele
-WHERE f.id_commune = %s AND f.id_culture = %s AND f.id_session IN ('global', %s)
+WHERE f.id_culture = %s AND BINARY f.id_session = 'global'
+  AND t.est_horizon = TRUE AND c.code_insee = %s
 ORDER BY t.annee_debut, m.code_api;
 ```
-Les paramètres sont toujours passés séparément, jamais collés dans le texte SQL. Pour l'affichage : comparer `1991-2020` et `2021-2050` pour montrer l'**évolution**, avec une réserve sur la valeur brute (les modèles peuvent sous-estimer le gel) et, dès qu'on a 2 modèles, la **fourchette** entre eux.
+Pour la carte, le filtre sur le code INSEE est retiré et les résultats sont regroupés par commune dans le navigateur. Les paramètres sont toujours passés séparément, jamais collés dans le texte SQL. Pour l'affichage : comparer `1991-2020` et `2021-2050` pour montrer l'**évolution**, avec une réserve sur la valeur brute (les modèles peuvent sous-estimer le gel) et, dès qu'on a 2 modèles, la **fourchette** entre eux.
  
 ## 4. Règles communes
  
@@ -78,8 +81,21 @@ Les paramètres sont toujours passés séparément, jamais collés dans le texte
 |---|---|---|
 | **Modèles** | `MRI_AGCM3_2_S` (repère) et `CMCC_CM2_VHR4` ; `MPI_ESM1_2_XR` en option | 2 familles différentes (atmosphère seule / couplé) ; l'énoncé demande au moins 2 modèles. `EC_Earth3P_HR` reste écarté (`actif = FALSE`) tant qu'on n'a pas revérifié ses données. |
 | **Alimentation** | Pré-calcul de la grille (16 communes × 10 cultures × 2 horizons × modèles retenus), `id_session = 'global'` | L'application lit seulement la base : pas d'appel à l'API à l'affichage, donc pas de problème de quota. Le calcul à la demande viendra plus tard. |
-| **Identité** | `id_session` anonyme fourni par DEV ; pas de comptes pour cette version | Conforme au backlog et à la conception RGPD ; `id_session` sert à isoler et à effacer les données d'un visiteur. |
+| **Identité** | La consultation lit uniquement la grille `global`, sans compte ni session individuelle en base. | Les favoris et la mémorisation facultative restent dans le navigateur. |
 
 ## 6. Test de conformité (à refaire à chaque changement de format)
 
 [x] DATA : `python test_indicateurs.py` réussit (16 tests), et le calcul des jours de gel tourne sur `series-reel-MRI_AGCM3_2_S.csv` sans modifier le fichier (requête en étoile et calcul_gel.py, vérifiés le [21/11/2026]).
+
+
+## Complément J4 · Lecture des projections par le navigateur
+
+| Route GET | Résultat attendu sur la grille J4 |
+|---|---|
+| `/api/communes` et `/api/cultures` | Listes de 16 communes et de 10 cultures |
+| `/api/indicateurs?commune=31555&culture=4` | Quatre lignes pour le maïs à Toulouse, une par période et modèle |
+| `/api/carte?culture=9` | 64 lignes pour la vigne, regroupées par commune dans le navigateur |
+
+Le code INSEE reste une chaîne de cinq caractères pour conserver les zéros initiaux. La culture est un entier strictement positif. Une entrée invalide reçoit le statut 400, une combinaison absente le statut 404 et une indisponibilité de connexion le statut 503. Le navigateur peut réessayer après une panne.
+
+La fourchette indique les extrêmes des modèles sur une période. Les seuils de viabilité sont appliqués aux indicateurs moyens. Si les statuts des modèles divergent, la confiance affichée est au plus modérée. Cet indice ne mesure pas une probabilité.

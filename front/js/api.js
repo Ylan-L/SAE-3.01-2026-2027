@@ -500,7 +500,9 @@
     const pas = [1, 2, 2.5, 5, 10].map(m => m * pow).find(p => p >= brut);
     const lo = Math.floor(min / pas) * pas, hi = Math.ceil(max / pas) * pas, ticks = [];
     for (let v = lo; v <= hi + pas / 2; v += pas) ticks.push(Math.round(v * 1e6) / 1e6);
-    return { lo, hi, ticks, pas };
+    let d = 0;
+    while (d < 3 && ticks.some(t => Math.abs(t * Math.pow(10, d) - Math.round(t * Math.pow(10, d))) > 1e-6)) d++;
+    return { lo, hi, ticks, pas, d };
   }
 
   /* periodes : [{libelle, ind}] ; champ : nom du champ ; opts : {unite, decimales, ariaLabel, surligner} */
@@ -519,7 +521,7 @@
     let svg = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(opts.ariaLabel || "Évolution") + '">';
     e.ticks.forEach(t => {
       svg += '<line class="g-grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(t) + '" y2="' + y(t) + '"/>' +
-             '<text class="g-txt" x="' + (L - 8) + '" y="' + (y(t) + 4) + '" text-anchor="end">' + esc(fmt(t, e.pas < 1 ? 1 : 0)) + "</text>";
+             '<text class="g-txt" x="' + (L - 8) + '" y="' + (y(t) + 4) + '" text-anchor="end">' + esc(fmt(t, e.d)) + "</text>";
     });
     if (e.lo < 0 && e.hi > 0) svg += '<line class="g-zero" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(0) + '" y2="' + y(0) + '"/>';
     periodes.forEach((p, i) => {

@@ -491,10 +491,11 @@
   };
 
   /* ------------------------------------------------------------------ */
-  /* Graphique en lignes (SVG, sans dépendance)                          */
+  /* Graphique des périodes (SVG, sans dépendance)                          */
   /* ------------------------------------------------------------------ */
   function echelle(min, max) {
     if (!isFinite(min) || !isFinite(max)) { min = 0; max = 1; }
+    if (min === 0 && max === 0) max = 1;
     if (min === max) { const p = Math.abs(min) * 0.1 || 1; min -= p; max += p; }
     const brut = (max - min) / 4, pow = Math.pow(10, Math.floor(Math.log10(brut)));
     const pas = [1, 2, 2.5, 5, 10].map(m => m * pow).find(p => p >= brut);
@@ -503,48 +504,116 @@
     return { lo, hi, ticks, pas };
   }
 
-  /* periodes : [{libelle, ind}] ; champ : nom du champ ; opts : {unite, decimales, ariaLabel, surligner} */
+  // La largeur est mesurée en pixels CSS pour que les textes restent lisibles sur mobile.
   function graphique(periodes, champ, opts) {
-    opts = opts || {};
-    const W = 680, H = 320, L = 62, R = 46, T = 20, B = 54;
-    const pts = periodes.map((p, i) => ({ p, i, s: p.ind[champ] })).filter(o => o.s);
-    if (pts.length < 1) return '<p class="muted">Pas de valeur à tracer pour cet indicateur.</p>';
-    const modeles = [...new Set(pts.flatMap(o => Object.keys(o.s.valeurs)))].sort();
-    const tous = pts.flatMap(o => Object.values(o.s.valeurs).filter(v => v !== null));
-    const e = echelle(Math.min(...tous), Math.max(...tous));
+    const { largeur, barres, series, valeur } = opts;
+    const compact = largeur < 610;
+    const W = Math.max(largeur, periodes.length * 100 + 50);
+    const H = compact ? 236 : 282;
+    const stats = periodes.map(p => p.ind[champ]);
+    const valeurs = stats.filter(Boolean).flatMap(s => Object.values(s.valeurs).filter(Number.isFinite));
+    if (!valeurs.length) return "";
+    // Même échelle si on masque un modèle. Les barres partent toujours de zéro.
+    if (barres) valeurs.push(0);
+    const e = echelle(Math.min(...valeurs), Math.max(...valeurs));
+    const precision = [0, 1, 2, 3].find(d => Math.abs(e.pas * 10**d - Math.round(e.pas * 10**d)) < 1e-6);
+    const graduations = e.ticks.map(t => fmt(t, precision ?? 4));
+    const L = 14 + Math.max(...graduations.map(t => t.length)) * 7.6, R = W - 4;
     const n = periodes.length;
-    const x = i => n === 1 ? (L + (W - L - R) / 2) : L + (W - L - R) * i / (n - 1);
-    const y = v => T + (H - T - B) * (1 - (v - e.lo) / (e.hi - e.lo));
-    const dec = opts.decimales ?? 1;
-    let svg = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(opts.ariaLabel || "Évolution") + '">';
-    e.ticks.forEach(t => {
-      svg += '<line class="g-grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(t) + '" y2="' + y(t) + '"/>' +
-             '<text class="g-txt" x="' + (L - 8) + '" y="' + (y(t) + 4) + '" text-anchor="end">' + esc(fmt(t, e.pas < 1 ? 1 : 0)) + "</text>";
+    const cote = !compact && !barres && n === 2;
+    const T = cote ? 20 : 37, B = H - (barres && e.lo < 0 ? 72 : 54);
+    const marge = barres ? (R-L)/(2*n) : compact ? 43 : Math.min(115, (R-L)*0.18);
+    const x = i => n === 1 ? (L+R)/2 : L + marge + i*(R-L-2*marge)/(n-1);
+    const y = v => B - (v-e.lo) * (B-T)/(e.hi-e.lo);
+    const visibles = series.filter(m => m.visible);
+    const ligne = (a,b,c,d,classe) =>
+      `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" class="${classe}"/>`;
+    let svg = `<svg class="evo-plot" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="group" aria-label="${esc(opts.ariaLabel)}">`;
+    e.ticks.forEach((v, i) => {
+      svg += ligne(L,y(v),R,y(v),v === 0 ? "g-zero" : "g-grid");
+      svg += `<text class="g-axis" x="${L-10}" y="${y(v)+4}" text-anchor="end">${graduations[i]}</text>`;
     });
-    if (e.lo < 0 && e.hi > 0) svg += '<line class="g-zero" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(0) + '" y2="' + y(0) + '"/>';
-    periodes.forEach((p, i) => {
-      svg += '<text class="g-txt' + (opts.surligner === p.debut ? " g-strong" : "") + '" x="' + x(i) + '" y="' + (H - B + 22) + '" text-anchor="middle">' + esc(p.libelle.replace("-", "–")) + "</text>";
-    });
-    // zone entre modèles
-    const bande = pts.filter(o => o.s.n > 1);
-    if (bande.length > 1) {
-      const haut = bande.map(o => x(o.i) + "," + y(o.s.max)), bas = bande.slice().reverse().map(o => x(o.i) + "," + y(o.s.min));
-      svg += '<polygon class="g-band" points="' + haut.concat(bas).join(" ") + '"/>';
+    // Chaque paire de points est indépendante. On ne relie pas deux valeurs à travers un manque.
+    if (!barres) {
+      stats.forEach((s,i) => { svg += ligne(x(i),T,x(i),B,"g-guide"); });
+      for (let i=1; i<n; i++) {
+        const a = stats[i-1], b = stats[i];
+        if (!a || !b) continue;
+        const gauche = x(i-1), droite = x(i);
+        if (visibles.length === series.length && a.n > 1 && b.n > 1) {
+          // Si deux tracés se croisent, la bande doit se refermer à leur intersection.
+          const inverse = series.length === 2 && series.some(m =>
+            (a.valeurs[m.nom]-a.moy)*(b.valeurs[m.nom]-b.moy) < 0);
+          const bord = inverse ? [b.min, b.max] : [b.max, b.min];
+          svg += `<polygon class="g-band" points="${gauche},${y(a.min)} ${gauche},${y(a.max)} ${droite},${y(bord[0])} ${droite},${y(bord[1])}"/>`;
+        }
+        visibles.forEach(m => {
+          const v = a.valeurs[m.nom], w = b.valeurs[m.nom];
+          if (Number.isFinite(v) && Number.isFinite(w))
+            svg += ligne(gauche,y(v),droite,y(w),"g-model "+m.classe);
+        });
+        svg += ligne(gauche,y(a.moy),droite,y(b.moy),"g-mean");
+      }
     }
-    // courbes par modèle
-    modeles.forEach((m, k) => {
-      const mp = pts.filter(o => o.s.valeurs[m] !== null && o.s.valeurs[m] !== undefined);
-      if (mp.length > 1) svg += '<polyline class="g-model g-m' + (k % 4) + '" points="' + mp.map(o => x(o.i) + "," + y(o.s.valeurs[m])).join(" ") + '"/>';
+
+    stats.forEach((s,i) => {
+      const centre = x(i);
+      const periode = esc(periodeLibelle(periodes[i]));
+      if (s) {
+        const mesures = visibles.filter(m => Number.isFinite(s.valeurs[m.nom]))
+          .map(m => ({ v:s.valeurs[m.nom], classe:m.classe }));
+        let ancre = centre;
+        // Seuls les repères et la date sont interactifs, jamais une moitié du graphique.
+        svg += `<g class="g-marks" data-period="${i}" role="button" tabindex="0"
+          aria-pressed="false" aria-label="${esc(opts.description(i))}">`;
+        if (barres) {
+          const groupe = mesures.slice();
+          const milieu = Math.floor(groupe.length/2);
+          groupe.splice(milieu, 0, {v:s.moy, classe:"g-avg"});
+          const pas = Math.min(56,(R-L)*0.78/n/groupe.length);
+          ancre = centre + pas*(milieu-(groupe.length-1)/2);
+          groupe.forEach(({v,classe}, j) => {
+            const cx = centre + pas*(j-(groupe.length-1)/2);
+            if (v === 0) {
+              svg += `<circle class="g-bar ${classe}" cx="${cx}" cy="${y(0)}" r="3"/>`;
+              return;
+            }
+            svg += `<rect class="g-bar ${classe}" x="${cx-pas*0.42}" y="${Math.min(y(v),y(0))}" width="${pas*0.84}" height="${Math.abs(y(v)-y(0))}" rx="4"/>`;
+          });
+        } else {
+          mesures.forEach(({v,classe}) => {
+            svg += `<circle class="g-model-dot ${classe}" cx="${centre}" cy="${y(v)}" r="4"/>`;
+          });
+          svg += `<circle class="g-ring" cx="${centre}" cy="${y(s.moy)}" r="14"/>
+                  <circle class="g-dot" cx="${centre}" cy="${y(s.moy)}" r="6"/>
+                  <circle fill="transparent" cx="${centre}" cy="${y(s.moy)}" r="22"/>`;
+        }
+
+        // Les étiquettes sont déportées hors des lignes et de l’axe des ordonnées.
+        const texte = valeur(s.moy), largeurTexte = 18 + texte.length*8.6;
+        const px = cote ? centre + (i ? 1 : -1)*(largeurTexte/2+14)
+          : Math.max(L+largeurTexte/2, Math.min(ancre, R-largeurTexte/2));
+        const groupe = [s.moy, ...mesures.map(m => m.v)];
+        // Sur un petit écran, tenir compte des pentes sous toute la largeur du libellé.
+        let sommet = y(Math.max(...groupe));
+        if (!barres && !cote) {
+          for (const j of [i-1, i+1]) {
+            if (!stats[j]) continue;
+            const part = (largeurTexte/2 + Math.abs(px-centre)) / Math.abs(x(j)-centre);
+            const voisin = y(stats[j].max);
+            sommet = Math.min(sommet, sommet + part * (voisin - sommet));
+          }
+        }
+        const py = cote ? y(s.moy) : barres && s.moy < 0 ? y(Math.min(...groupe))+18 : sommet-21;
+        svg += `<rect x="${px-largeurTexte/2}" y="${py-13}" width="${largeurTexte}" height="26" rx="7" class="g-label"/>
+                <text x="${px}" y="${py+5}" class="g-value" text-anchor="middle">${esc(texte)}</text>
+                <rect class="g-date" x="${centre-46}" y="${H-40}" width="92" height="38" rx="9"/>
+                <text x="${centre}" y="${H-16}" text-anchor="middle" class="g-period">${periode}</text></g>`;
+      } else {
+        svg += `<text x="${centre}" y="${H-16}" text-anchor="middle" class="g-period">${periode}</text>`;
+      }
     });
-    // moyenne
-    if (pts.length > 1) svg += '<polyline class="g-mean" points="' + pts.map(o => x(o.i) + "," + y(o.s.moy)).join(" ") + '"/>';
-    pts.forEach(o => {
-      const act = opts.surligner === o.p.debut;
-      svg += '<circle class="g-dot' + (act ? " g-active" : "") + '" cx="' + x(o.i) + '" cy="' + y(o.s.moy) + '" r="' + (act ? 7 : 5) + '"><title>' + esc(o.p.libelle.replace("-", "–") + " : " + fmt(o.s.moy, dec) + " " + (opts.unite || "")) + "</title></circle>";
-      if (act || pts.length <= 4) svg += '<text class="g-val" x="' + x(o.i) + '" y="' + (y(o.s.moy) - 12) + '" text-anchor="middle">' + esc(fmt(o.s.moy, dec)) + "</text>";
-    });
-    svg += '<text class="g-txt g-unit" x="' + L + '" y="' + (T - 6) + '">' + esc(opts.unite || "") + "</text></svg>";
-    return svg;
+    return svg + "</svg>";
   }
 
   /* ------------------------------------------------------------------ */

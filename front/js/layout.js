@@ -43,7 +43,7 @@
     <div class="scope">
       <a href="mentions.html">Mentions légales</a><a href="rgpd.html">Confidentialité (RGPD)</a>
       <a href="methode.html">Méthodologie et sources</a><a href="aide.html">Aide et glossaire</a>
-      <a href="apropos.html">À propos</a><a href="apropos.html#contact">Contact</a>
+      <a href="apropos.html#contact">Contact</a>
     </div>
     <div class="logos"><img src="img/upec-iutcv_info-color.png" alt="UPEC — Université Paris-Est Créteil, IUT de Créteil-Vitry"></div>
   </footer>`;
